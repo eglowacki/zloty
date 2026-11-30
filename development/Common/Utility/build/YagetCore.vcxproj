@@ -34,6 +34,7 @@
     <ClCompile Include="..\source\Components\ComponentMetaTypes.cpp" />
     <ClCompile Include="..\source\Components\ComponentTypes.cpp" />
     <ClCompile Include="..\source\Components\Coordinator.cpp" />
+    <ClCompile Include="..\source\Components\CoordinatorSet.cpp" />
     <ClCompile Include="..\source\Components\GameCoordinatorGenerator.cpp" />
     <ClCompile Include="..\source\Components\GameSystem.cpp" />
     <ClCompile Include="..\source\Components\LocationComponent.cpp" />

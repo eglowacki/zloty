@@ -170,7 +170,7 @@ TEST_F(CoordinatorSet, CoordinatorSet2)
     platform::DisregardAttachedDebugger();
 
 	IdGameCache idGameCache(nullptr);
-    TestObjects::KnightEntityCoordinatorSet knightEntities(nullptr);
+    TestObjects::KnightEntityCoordinatorSet knightEntities(nullptr, nullptr);
     auto itemId = idspace::get_burnable(idGameCache);
 
     auto& coordinatorABCD = knightEntities.GetCoordinator<TestObjects::BaseEntity>();

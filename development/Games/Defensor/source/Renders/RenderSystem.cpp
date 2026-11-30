@@ -108,7 +108,9 @@ void defensor::render::RenderSystem::PreloadAssets()
     //mMessaging.Dispatch(items::StageEvent{ "Asset Load", items::db_stage::BlendOp::Replace }, Messaging::DispatcherType::Logic);
 
     mPipelineContext = nullptr;
-    mPipelineContext = std::make_unique<yaget::render::PipelineContext>(GetDevice(), mApp.VTS(), "Boot", mApp.Director(), [this](const auto event){ mMessaging.Dispatch(event, Messaging::DispatcherType::Logic); } );
+
+    auto scriptState = GetCS().ScriptState();
+    mPipelineContext = std::make_unique<yaget::render::PipelineContext>(GetDevice(), scriptState, mApp.VTS(), "Boot", mApp.Director(), [this](const auto event){ mMessaging.Dispatch(event, Messaging::DispatcherType::Logic); } );
 
 
     mPipelineContext->PreloadAssets("");

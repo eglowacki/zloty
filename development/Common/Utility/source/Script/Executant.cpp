@@ -93,7 +93,8 @@ namespace
 
             auto lineNumber = FindLineNumber(err);
 
-            Strings sourceLines = conv::Split(mSource, "\r\n");
+            auto adjustedSource = conv::ReplaceString(mSource, "\r", "");
+            Strings sourceLines = conv::Split(adjustedSource, "\n");
             std::string offendingSourceLine = lineNumber - 1 < sourceLines.size() ? sourceLines[lineNumber - 1] : "unknown source line";
             auto fileLine = std::format("\n{}({}) : error source line: '{}'.", p.make_preferred().string(), lineNumber, offendingSourceLine);
             err += fileLine;
@@ -125,11 +126,11 @@ namespace
 
 
 //--------------------------------------------------------------------------------------------------
-bool yaget::script::Run(sol::state& luaState, const std::string& source, const io::Tag& tag, Execute execute)
+bool yaget::script::Run(sol::state& luaState, const std::string& source, const io::Tag& tag, ExecuteType execute)
 {
     sol::protected_function_result result;
 
-    if (execute == Execute::Safe)
+    if (execute == ExecuteType::Safe)
     {
         result = luaState.safe_script(source, LuaErrorHandler{ source, tag });
     }
@@ -146,4 +147,20 @@ bool yaget::script::Run(sol::state& luaState, const std::string& source, const i
     }
 
     return result.valid();
+}
+
+
+//--------------------------------------------------------------------------------------------------
+sol::protected_function yaget::script::GetFunction(sol::state& luaState, const std::string& functionName)
+{
+    sol::protected_function f = luaState[functionName];
+    return f;
+}
+
+
+//--------------------------------------------------------------------------------------------------
+sol::protected_function_result yaget::script::GetError(const sol::state& luaState, sol::protected_function_result errorResult, const std::string& source, const io::Tag& tag)
+{
+    LuaErrorHandler errorHandler{ source, tag };
+    return errorHandler.operator()(luaState.lua_state(), std::move(errorResult));
 }

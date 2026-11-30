@@ -216,20 +216,8 @@ namespace yaget::io
     public:
         LuaAsset(const Tag& tag, const Buffer& buffer, const VirtualTransportSystem& vts)
             : Asset(tag, buffer, vts)
+            , mSource{ cast_data<const char>(mBuffer), size_data(mBuffer) }
         {
-            mSource = { cast_data<const char>(mBuffer), size_data(mBuffer) };
-            //file::imemstream memStream(cast_data<const char>(mBuffer), size_data(mBuffer));
-
-            //std::string textLine;
-            //while (std::getline(memStream, textLine))
-            //{
-            //    conv::Trim(textLine);
-            //    if (!textLine.empty())
-            //    {
-            //        mStrings.push_back(textLine);
-            //        textLine = "";
-            //    }
-            //}
         }
 
         std::string mSource;
@@ -298,6 +286,16 @@ namespace yaget::io
         return loader.GetAsset();
     }
 
+    //-------------------------------------------------------------------------------------------------------------------------------
+    // Helper function to just return Asset object
+    template <typename T>
+    std::shared_ptr<T> LoadAsset(VirtualTransportSystem& vts, const io::Tag& tag)
+    {
+        SingleBLobLoader<T> loader(vts, tag);
+        return loader.GetAsset();
+    }
+
+    //-------------------------------------------------------------------------------------------------------------------------------
     inline void AttachTransientAsset(const yaget::io::Tag& tag, yaget::io::VirtualTransportSystem& vts)
     {
         using namespace yaget;

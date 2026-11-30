@@ -23,19 +23,27 @@ namespace yaget::io
 {
     //-------------------------------------------------------------------------------------------------
     template<typename T>
-    void PopulateMap(io::VirtualTransportSystem::Section fileName, io::VirtualTransportSystem& vts, T& currentMap)
+    void PopulateMap(VirtualTransportSystem::Section fileName, VirtualTransportSystem& vts, T& currentMap)
     {
-        T newMap = yaget::io::LoadBlob<T>(vts, fileName);
+        T newMap = io::LoadBlob<T>(vts, fileName);
         if (!newMap.empty() && newMap != currentMap)
         {
             currentMap = newMap;
         }
     }
 
+    //-------------------------------------------------------------------------------------------------
+    template<typename T>
+    T PopulateMap(VirtualTransportSystem::Section fileName, VirtualTransportSystem& vts)
+    {
+        T currentMap;
+        PopulateMap(fileName, vts, currentMap);
+        return currentMap;
+    }
 
     //-------------------------------------------------------------------------------------------------
     template<typename T>
-    void SaveMap(io::VirtualTransportSystem::Section fileName, io::VirtualTransportSystem& vts, T& currentMap)
+    void SaveMap(VirtualTransportSystem::Section fileName, VirtualTransportSystem& vts, T& currentMap)
     {
         using namespace yaget;
 

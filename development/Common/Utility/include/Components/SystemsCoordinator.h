@@ -177,7 +177,7 @@ yaget::comp::gs::SystemsCoordinator<T, M, A, S...>::SystemsCoordinator(M& messag
     : mMessaging(messaging)
     , mApp(app)
     , mScriptState(script::GetState())
-    , mCoordinatorSet(&app.Director())
+    , mCoordinatorSet(&app.Director(), &mScriptState)
 {
     meta::for_loop<ManagedSystems>([this]<std::size_t T0>()
     {

@@ -47,15 +47,22 @@ defensor::game::DefensorSystemsCoordinator::DefensorSystemsCoordinator(Messaging
     script::BindComponents<CoordinatorSet_t::FullRow, DefensorSystemsCoordinator>(mScriptState, "yaget", *this);
     script::BindMath(mScriptState, "yaget");
 
-    const auto& itemsFile = dev::CurrentConfiguration().mInit.mItemsFile;
-    if (!itemsFile.empty())
+    if (const auto& itemsFile = dev::CurrentConfiguration().mInit.mItemsFile; !itemsFile.empty())
     {
         io::SingleBLobLoader<io::LuaAsset> fileLoader(app.VTS(), itemsFile);
         if (auto asset = fileLoader.GetAsset(); asset)
         {
             const auto& source = asset->mSource;
-            script::Run(mScriptState, source, asset->mTag, script::Execute::Safe);
+            script::Run(mScriptState, source, asset->mTag, script::ExecuteType::Safe);
 #if 0
+            auto lua_env_1 = mScriptState["yaget"].get_or_create<sol::table>();
+            auto lua_env_2 = lua_env_1["render"].get_or_create<sol::table>();
+
+            lua_env_2.set_function("Foo", [](const std::string stageName)
+            {
+                YLOG_INFO("DEF", "Show me the stage Name: '%s'", stageName.c_str());
+            });
+
             using SC = meta::strip_qualifiers_t<decltype(*this)>;
 
             using GlobalComponentsRow1 = comp::metatypes::global_components_row_t<SC>;

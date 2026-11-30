@@ -1,6 +1,9 @@
 #include "GameSystem/Messaging.h"
 #include "Render/Pipeline/PipelineContext.h"
 #include "Render/Platform/Adapter.h"
+
+#include "Streams/Populators.h"
+
 #include "VTS/ToolVirtualTransportSystem.h"
 
 
@@ -12,9 +15,9 @@ namespace
         using Section = yaget::io::VirtualTransportSystem::Section;
 
 #ifdef YAGET_DEBUG
-        const auto debugPrefix = "_Debug";
+        constexpr auto debugPrefix = "_Debug";
 #else
-        const auto debugPrefix = "";
+        constexpr auto debugPrefix = "";
 #endif
 
         const auto stageName = stagePrefix + (stagePrefix.empty() ? "" : "/");
@@ -68,8 +71,10 @@ namespace
 
 
 //-------------------------------------------------------------------------------------------------
-yaget::render::PipelineContext::PipelineContext(DeviceB& device, io::VirtualTransportSystem& vts, const std::string& stagePrefix, const items::Director& /*director*/, ProgressCallback progressCallback)
-    : mDevice(device)
+yaget::render::PipelineContext::PipelineContext(DeviceB& device, sol::state* scriptState, io::VirtualTransportSystem& vts, const std::string& stagePrefix, const items::Director& /*director*/, ProgressCallback progressCallback)
+    : mScriptMappings{ scriptState, PopulateMap<AssetLoaderScriptMappings>(io::VirtualTransportSystem::Section("=Settings@AssetLoaderScriptMappings"), vts) }
+    , mDevice{ device }
+    , mScriptState{ scriptState }
     , mResizeCallbackId{ mDevice.RegisterResizeCallback([this](auto&&... params) { OnResetDevice(params...); }) }
     , mDependencyGraph(vts, Section("Manifest@RenderDependencies"), [this](auto guid) { HotRebindItemProperties(guid); })
     , mRenderSignatures{ GetDevice(mDevice), vts, GetSection("Signatures", stagePrefix), GetUserData(mDevice) }
@@ -82,7 +87,7 @@ yaget::render::PipelineContext::PipelineContext(DeviceB& device, io::VirtualTran
     , mShaderBuffers{ mDevice.GetWindowFrame().GetSurface().NumBackBuffers(), mDevice.GetAdapter(), vts, GetSection("Constants", stagePrefix), mDevice.GetQueueFenceValues() }
     , mRenderGeometries{ GetDevice(mDevice), vts, GetSection("Geometries", stagePrefix), GetUserData(mDevice) }
     , mGeometryResources{ mDevice, mRenderGeometries }
-    , mRenderTargetStorage{ GetDevice(mDevice), mDevice.GetSwapChain(), mTextureResources, vts }
+    , mRenderTargetStorage{ GetDevice(mDevice), mScriptMappings, mDevice.GetSwapChain(), mTextureResources, vts }
     , mSceneItemsStorage{ mRenderMaterials,
                          mRenderSignatures,
                          mRenderPipelines,

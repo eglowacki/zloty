@@ -17,6 +17,11 @@
 #include "YagetCore.h"
 #include <wrl/client.h>
 
+namespace sol
+{
+    class state;
+}
+
 namespace yaget::render
 {
     // Alias ComPtr to our render namespace
@@ -46,6 +51,18 @@ namespace yaget::render
             return std::memcmp(Signature, "GLOW", 4) == 0 && Version <= definedVersion;
         }
     };
+
+    // Map of asset loaders for lua.
+    // .first = AssetTypeName
+    // .second = lua function name to call, which will return a specific type with config data created in lua script
+    using AssetLoaderScriptMappings = std::map<std::string, std::string>;
+
+    struct ScriptMappings
+    {
+        sol::state* mScriptState{};
+        AssetLoaderScriptMappings mAssetLoaderScriptMappings;
+    };
+
 
 }
 

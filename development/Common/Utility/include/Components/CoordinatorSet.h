@@ -209,8 +209,9 @@ namespace yaget::comp
         //static_assert(meta::tuple_is_unique_v<FullRow>, "Duplicate element types in CoordinatorSet FullRow");
         const Strings mComponentNames = comp::db::GetPolicyRowNames<FullRow>();
 
-        CoordinatorSet(items::Director* director)
-            : mDirector(director)
+        CoordinatorSet(items::Director* director, sol::state* scriptState)
+            : mDirector{ director }
+            , mScriptState{ scriptState }
         {}
 
         // find all rows which contain QueryRow, and call callback for each one
@@ -347,6 +348,10 @@ namespace yaget::comp
             return std::get<Index>(mCoordinators);
         }
 
+        sol::state* ScriptState() const
+        {
+            return mScriptState;
+        }
 
         //-------------------------------------------------------------------------------------------------
         // Public interface to manage items/components
@@ -509,6 +514,7 @@ namespace yaget::comp
         
         Coordinators mCoordinators;
         items::Director* mDirector = nullptr;
+        sol::state* mScriptState = nullptr;
     };
 
 

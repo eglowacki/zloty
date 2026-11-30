@@ -61,6 +61,9 @@ namespace yaget::render::commands
 
     struct DepthStencilClear
     {
+        DepthStencilClear() = default;
+        DepthStencilClear(float depth, uint8_t stencil) : mDepth{ depth }, mStencil{ stencil } {}
+
         float mDepth = 1.0f;
         uint8_t mStencil = 0;
     };
@@ -112,7 +115,7 @@ namespace yaget::render::commands
     class RenderTargetStorage
     {
     public:
-        RenderTargetStorage(ID3D12Device* device, platform::SwapChain& swapChain, TextureResources& textureResources, io::VirtualTransportSystem& vts);
+        RenderTargetStorage(ID3D12Device* device, const ScriptMappings& scriptMappings, platform::SwapChain& swapChain, TextureResources& textureResources, io::VirtualTransportSystem& vts);
         ~RenderTargetStorage();
 
         // If render target exists, return it, otherwise return nullptr
@@ -129,6 +132,8 @@ namespace yaget::render::commands
         static void SaveMappings(io::VirtualTransportSystem::Section fileName, io::VirtualTransportSystem& vts);
 
     private:
+        RenderTarget* SetupRenderTarget(const io::Tag& tag, const RenderTargetSetup& renderTargetSetup);
+
         // create (or return existing) render target based on passed parameters
         RenderTarget* GetRenderTarget(const io::Tag& tag, const RenderTargetSetup& renderTargetSetup, ID3D12DescriptorHeap* depthStencilDescriptorHeap, ID3D12Resource* depthStencilResource);
         // Wrap RenderTarget around swapChain
@@ -144,11 +149,14 @@ namespace yaget::render::commands
         static RenderTarget* FindRenderTarget(const io::Tag& tag, size_t hashValue, const RenderTargetMap& renderTargetMap);
 
         ID3D12Device* mDevice;
+        const ScriptMappings& mScriptMappings;
         platform::SwapChain& mSwapChain;
         TextureResources& mTextureResources;
         io::VirtualTransportSystem& mVTS;
         mutable std::shared_mutex mMutex;
         RenderTargetMap mRenderTargetMap;
+
+        io::Tag mPreloadTag;
     };
 
 }

@@ -191,15 +191,6 @@
     <CopyFileToFolders Include="data\SceneItems\CheckerRectangle.json">
       <Filter>Data Files\SceneItems</Filter>
     </CopyFileToFolders>
-    <CopyFileToFolders Include="data\RenderTargets\SwapChain.json">
-      <Filter>Data Files\RenderTargets</Filter>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="data\RenderTargets\Scene.json">
-      <Filter>Data Files\RenderTargets</Filter>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="data\RenderTargets\Alfresco.json">
-      <Filter>Data Files\RenderTargets</Filter>
-    </CopyFileToFolders>
     <CopyFileToFolders Include="data\RenderPasses\GameScene.json">
       <Filter>Data Files\RenderPasses</Filter>
     </CopyFileToFolders>
@@ -274,6 +265,18 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="data\Scripts\LoadItems.lua">
       <Filter>Data Files\Scripts</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\RenderTargets\Alfresco.lua">
+      <Filter>Data Files\RenderTargets</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\AssetLoaderScriptMappings.json">
+      <Filter>Data Files</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\RenderTargets\Scene.lua">
+      <Filter>Data Files\RenderTargets</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\RenderTargets\SwapChain.lua">
+      <Filter>Data Files\RenderTargets</Filter>
     </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>

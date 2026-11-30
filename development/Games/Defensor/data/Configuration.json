@@ -195,8 +195,8 @@
                 },
                 {
                     "RenderTargets": {
-                        "Converters": "JSON",
-                        "Filters": [ "*.json" ],
+                        "Converters": "LUA",
+                        "Filters": [ "*.lua" ],
                         "Path": [ "$(DataFolder)/Data/RenderTargets" ],
                         "ReadOnly": true,
                         "Recursive": true
