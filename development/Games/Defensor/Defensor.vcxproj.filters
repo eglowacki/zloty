@@ -188,29 +188,17 @@
     <CopyFileToFolders Include="data\Geometry\ScreenQuad.geom">
       <Filter>Data Files\Geometry</Filter>
     </CopyFileToFolders>
-    <CopyFileToFolders Include="data\SceneItems\CheckerRectangle.json">
-      <Filter>Data Files\SceneItems</Filter>
-    </CopyFileToFolders>
     <CopyFileToFolders Include="data\RenderPasses\GameScene.json">
       <Filter>Data Files\RenderPasses</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="data\Images\SpaceBackground.png">
       <Filter>Data Files\Images</Filter>
     </CopyFileToFolders>
-    <CopyFileToFolders Include="data\SceneItems\FinalRender.json">
-      <Filter>Data Files\SceneItems</Filter>
-    </CopyFileToFolders>
     <CopyFileToFolders Include="data\Images\HMS-Defensor.png">
       <Filter>Data Files\Images</Filter>
     </CopyFileToFolders>
-    <CopyFileToFolders Include="data\SceneItems\Defensor-Ship.json">
-      <Filter>Data Files\SceneItems</Filter>
-    </CopyFileToFolders>
     <CopyFileToFolders Include="data\Geometry\Defensor-Ship.geom">
       <Filter>Data Files\Geometry</Filter>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="data\SceneItems\SpaceBackground.json">
-      <Filter>Data Files\SceneItems</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="data\Materials\DefensorShipMaterial.json">
       <Filter>Data Files\Materials</Filter>
@@ -233,9 +221,6 @@
     <CopyFileToFolders Include="data\Shaders\Vertex\Font.vs">
       <Filter>Data Files\Shaders</Filter>
     </CopyFileToFolders>
-    <CopyFileToFolders Include="data\SceneItems\MediumFont.json">
-      <Filter>Data Files\SceneItems</Filter>
-    </CopyFileToFolders>
     <CopyFileToFolders Include="data\Materials\FontMaterial.json">
       <Filter>Data Files\Materials</Filter>
     </CopyFileToFolders>
@@ -244,9 +229,6 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="data\Images\DefensorBullet.png">
       <Filter>Data Files\Images</Filter>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="data\SceneItems\PlayerShipBullet.json">
-      <Filter>Data Files\SceneItems</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="data\Materials\DefensorBulletMaterial.json">
       <Filter>Data Files\Materials</Filter>
@@ -277,6 +259,24 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="data\RenderTargets\SwapChain.lua">
       <Filter>Data Files\RenderTargets</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\SceneItems\CheckerRectangle.lua">
+      <Filter>Data Files\SceneItems</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\SceneItems\Defensor-Ship.lua">
+      <Filter>Data Files\SceneItems</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\SceneItems\FinalRender.lua">
+      <Filter>Data Files\SceneItems</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\SceneItems\MediumFont.lua">
+      <Filter>Data Files\SceneItems</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\SceneItems\PlayerShipBullet.lua">
+      <Filter>Data Files\SceneItems</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\SceneItems\SpaceBackground.lua">
+      <Filter>Data Files\SceneItems</Filter>
     </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>

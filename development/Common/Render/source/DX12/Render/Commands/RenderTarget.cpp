@@ -13,28 +13,6 @@
 #include "sol/sol.hpp"
 
 
-namespace yaget::render::commands
-{
-    //-------------------------------------------------------------------------------------------------
-    inline void to_json(nlohmann::json& j, const DepthStencilClear& value)
-    {
-        DirectX::XMFLOAT2 adjustedValue{ value.mDepth, static_cast<float>(value.mStencil) };
-        to_json(j, adjustedValue);
-    }
-
-
-    //-------------------------------------------------------------------------------------------------
-    inline void from_json(const nlohmann::json& j, DepthStencilClear& value)
-    {
-        DirectX::XMFLOAT2 adjustedValue{};
-        from_json(j, adjustedValue);
-
-        value = DepthStencilClear{ adjustedValue.x, static_cast<uint8_t>(adjustedValue.y) };
-    }
-
-}
-
-
 namespace
 {
     enum class TargetType
@@ -100,18 +78,6 @@ namespace
             "DepthStencilClear", &RenderTargetSetup::mDepthStencilClear);
     }
 
-    //-------------------------------------------------------------------------------------------------
-    void from_json(const nlohmann::json& j, RenderTargetSetup& targetData)
-    {
-        targetData.mType = yaget::json::from_json_enum<TargetType>(j, "Type", "Texture");
-        targetData.mSizeX = yaget::json::GetValue(j, "SizeX", targetData.mSizeX);
-        targetData.mSizeY = yaget::json::GetValue(j, "SizeY", targetData.mSizeY);
-        targetData.mRenderFormat = yaget::json::from_json_enum<DXGI_FORMAT>(j, "RenderFormat", "DXGI_FORMAT_UNKNOWN");
-        targetData.mDepthStencilFormat = yaget::json::from_json_enum<DXGI_FORMAT>(j, "DepthStencilFormat", "DXGI_FORMAT_UNKNOWN");
-        targetData.mColorClear = yaget::json::GetValue(j, "ColorClear", colors::Color(colors::Black));
-        targetData.mDepthStencilClear = yaget::json::GetValue(j, "DepthStencilClear", yaget::render::commands::DepthStencilClear(1.0f, 0));
-    }
-    
 
     //-------------------------------------------------------------------------------------------------
     yaget::render::ComPtr<ID3D12DescriptorHeap> SetupDepthStencilDescriptorHeap(ID3D12Device* device, DXGI_FORMAT depthStencilFormat, ID3D12DescriptorHeap* descriptorHeap)

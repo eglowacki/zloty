@@ -186,8 +186,8 @@
                 },
                 {
                     "SceneItems": {
-                        "Converters": "JSON",
-                        "Filters": [ "*.json" ],
+                        "Converters": "LUA",
+                        "Filters": [ "*.lua" ],
                         "Path": [ "$(DataFolder)/Data/SceneItems" ],
                         "ReadOnly": true,
                         "Recursive": true

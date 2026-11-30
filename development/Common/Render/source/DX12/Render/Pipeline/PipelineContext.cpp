@@ -88,7 +88,8 @@ yaget::render::PipelineContext::PipelineContext(DeviceB& device, sol::state* scr
     , mRenderGeometries{ GetDevice(mDevice), vts, GetSection("Geometries", stagePrefix), GetUserData(mDevice) }
     , mGeometryResources{ mDevice, mRenderGeometries }
     , mRenderTargetStorage{ GetDevice(mDevice), mScriptMappings, mDevice.GetSwapChain(), mTextureResources, vts }
-    , mSceneItemsStorage{ mRenderMaterials,
+    , mSceneItemsStorage{ mScriptMappings,
+                         mRenderMaterials,
                          mRenderSignatures,
                          mRenderPipelines,
                          mShaderBuffers,

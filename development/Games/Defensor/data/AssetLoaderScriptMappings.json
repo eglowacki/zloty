@@ -1,3 +1,4 @@
 {
-    "RenderTarget": "GetRenderTarget"
+    "RenderTarget": "GetRenderTarget",
+    "SceneItem": "GetSceneItem"
 }

@@ -1,7 +1,0 @@
-{
-  "Geometries": [ "Geometry@Rectangle" ],
-  "Material": "Materials@ScreenQuadMaterial",
-  "Textures": [
-    "Images@SpaceBackground"
-  ]
-}

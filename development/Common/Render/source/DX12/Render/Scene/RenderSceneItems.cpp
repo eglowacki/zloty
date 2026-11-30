@@ -8,8 +8,69 @@
 #include "Render/Pipeline/ShaderBuffers.h"
 #include "Render/Scene/RenderSceneItems.h"
 
+#include "Script/Executant.h"
+
+#include "sol/sol.hpp"
+
 namespace
 {
+    //-------------------------------------------------------------------------------------------------
+    struct SceneItemSetup
+    {
+        std::string mMaterial;
+        yaget::Strings mGeometries;
+        yaget::Strings mTextures;
+
+        uint32_t mRenderOrder{ yaget::render::scene::SceneItem::PassOrderIndependent};
+    };
+
+    yaget::render::scene::SceneItem::AssetTags ResolveSceneItemTags(const SceneItemSetup& sceneItemSetup, const yaget::io::VirtualTransportSystem& vts)
+    {
+        using namespace yaget;
+
+        io::VirtualTransportSystem::Section materialSection{ sceneItemSetup.mMaterial };
+        io::VirtualTransportSystem::Sections geometrySections = sceneItemSetup.mGeometries | std::views::transform([](const auto& element)
+        {
+            return io::VirtualTransportSystem::Section{ element };
+        }) | std::ranges::to<std::vector>();
+        io::VirtualTransportSystem::Sections textureSections = sceneItemSetup.mTextures | std::views::transform([](const auto& element)
+        {
+            return io::VirtualTransportSystem::Section{ element };
+        }) | std::ranges::to<std::vector>();
+
+        render::scene::SceneItem::AssetTags tags =
+        {
+            .mMaterialTag = vts.GetTag(materialSection),
+            .mGeometriesTags = vts.GetTags(geometrySections),
+            .mTexturesTags = vts.GetTags(textureSections),
+            .mRenderPassOrder = sceneItemSetup.mRenderOrder
+        };
+
+        return tags;
+    }
+
+
+    //-------------------------------------------------------------------------------------------------
+    void BindItemPropertiesSetup(sol::state& scriptState, const char* additionalNamespace)
+    {
+        using namespace yaget;
+
+        auto yaget_lua_env = scriptState["yaget"].get_or_create<sol::table>();
+        if (additionalNamespace)
+        {
+            yaget_lua_env = yaget_lua_env[additionalNamespace].get_or_create<sol::table>();
+        }
+
+        yaget_lua_env.new_usertype<SceneItemSetup>("SceneItemSetup",
+            //sol::constructors<ItemPropertiesSetup()>(),
+            "Material", &SceneItemSetup::mMaterial,
+            "Geometries", &SceneItemSetup::mGeometries,
+            "Textures", &SceneItemSetup::mTextures,
+            "RenderOrder", &SceneItemSetup::mRenderOrder);
+    }
+
+
+
     //-------------------------------------------------------------------------------------------------
     struct ItemProperties
     {
@@ -166,14 +227,16 @@ bool yaget::render::scene::SceneItem::UpdateData(uint32_t bufferIndex, constant_
 
 
 //-------------------------------------------------------------------------------------------------
-yaget::render::scene::SceneItemsStorage::SceneItemsStorage(RenderMaterialProperties& renderMaterials,
+yaget::render::scene::SceneItemsStorage::SceneItemsStorage(const ScriptMappings& scriptMappings,
+                                                           RenderMaterialProperties& renderMaterials,
                                                            RenderSignatures& renderSignatures,
                                                            RenderPipelines& renderPipelines,
                                                            ShaderBuffers& shaderBuffers,
                                                            TextureResources& textureResources,
                                                            GeometriesResources& geometriesResources,
                                                            io::VirtualTransportSystem& vts, io::VirtualTransportSystem::Section /*fileName*/)
-    : mRenderMaterials{ renderMaterials }
+    : mScriptMappings{ scriptMappings }
+    , mRenderMaterials{ renderMaterials }
     , mSignatures{ renderSignatures }
     , mPipelines{ renderPipelines }
     , mShaderBuffers{ shaderBuffers }
@@ -181,6 +244,10 @@ yaget::render::scene::SceneItemsStorage::SceneItemsStorage(RenderMaterialPropert
     , mGeometries{ geometriesResources }
     , mVTS{ vts }
 {
+    if (mScriptMappings.mScriptState)
+    {
+        BindItemPropertiesSetup(*mScriptMappings.mScriptState, "render");
+    }
 }
 
 
@@ -199,13 +266,32 @@ yaget::render::scene::SceneItem* yaget::render::scene::SceneItemsStorage::GetSce
 //-------------------------------------------------------------------------------------------------
 std::vector<yaget::render::scene::SceneItem*> yaget::render::scene::SceneItemsStorage::GetSceneItems(const io::Tags& tags, comp::gs::mt::InitCounter* counter)
 {
+    YAGET_ASSERT(mScriptMappings.mScriptState, "No Script State setup.");
+
     std::vector<SceneItem*> results;
 
-    for (const auto& tag : tags)
+    if (mScriptMappings.mScriptState)
     {
-        YAGET_ASSERT(tag.IsValid(), "Tag: '%s' is not valid.", yaget::conv::ToString(tag).c_str());
+        const auto& loaderFunctionName = mScriptMappings.mAssetLoaderScriptMappings.at("SceneItem");
+
+        for (const auto& tag : tags)
         {
-            mt::ReadLock locker(mMutex);
+            YAGET_ASSERT(tag.IsValid(), "Tag: '%s' is not valid.", yaget::conv::ToString(tag).c_str());
+            {
+                mt::ReadLock locker(mMutex);
+                if (auto it = mItems.find(tag); it != mItems.end())
+                {
+                    results.push_back(&it->second);
+                    if (counter)
+                    {
+                        ++(*counter);
+                    }
+                    continue;
+                }
+            }
+
+            mt::WriteLock locker(mMutex);
+
             if (auto it = mItems.find(tag); it != mItems.end())
             {
                 results.push_back(&it->second);
@@ -215,56 +301,87 @@ std::vector<yaget::render::scene::SceneItem*> yaget::render::scene::SceneItemsSt
                 }
                 continue;
             }
-        }
 
-        mt::WriteLock locker(mMutex);
+            if (auto luaAsset = io::LoadAsset<io::LuaAsset>(mVTS, tag); luaAsset)
+            {
+//                const auto& testScript = R"(
+//function GetSceneItem()
+//    local sceneItem = yaget.render.SceneItemSetup.new()
+//
+//    sceneItem.Material = 'Materials@ScreenQuadMaterial'
+//    sceneItem.Geometries = { 'Geometry@Rectangle' }
+//    sceneItem.Textures = { "Images@SpaceBackground" }
+//    sceneItem.RenderOrder = 10
+//
+//    return sceneItem
+//end
+//)";
 
-        if (auto it = mItems.find(tag); it != mItems.end())
-        {
-            results.push_back(&it->second);
+                auto sceneItemSetup = script::Execute<SceneItemSetup>(*mScriptMappings.mScriptState, loaderFunctionName, luaAsset->mSource, tag, script::ExecuteType::Safe);
+
+                auto& sceneItem = mItems[tag];
+                sceneItem.mTags = ResolveSceneItemTags(sceneItemSetup, mVTS);
+
+                MaterialPropertyTags materialProperties = mRenderMaterials.GetMaterial(sceneItem.mTags.mMaterialTag);
+                auto geometriesData = mGeometries.GetResources(sceneItem.mTags.mGeometriesTags, nullptr);
+                auto textures = mTextures.GetResourceViews(sceneItem.mTags.mTexturesTags);
+
+                sceneItem.mTags.mPsoCacheType = AssetCache::TagToType(materialProperties.mPSO);
+
+                sceneItem.mGeometriesData = std::move(geometriesData);
+                sceneItem.mTextureResources = std::move(textures);
+                sceneItem.mRootSignature = mSignatures.GetSignature(materialProperties.mSignature);
+                sceneItem.mPipelineState = mPipelines.GetPipeline(materialProperties.mPSO);
+                sceneItem.mConstantBuffer = mShaderBuffers.GetBuffer(materialProperties.mShaderBuffer);
+
+                results.push_back(&sceneItem);
+                if (counter)
+                {
+                    ++(*counter);
+                }
+            }
+
+#if 0
+            auto itemProperties = LoadBlob<ItemProperties>(mVTS, tag);
+
+            auto materialTag = mVTS.GetTag(itemProperties.mMaterial);
+            auto geometriesTags = mVTS.GetTags(itemProperties.mGeometries);
+            auto texturesTags = mVTS.GetTags(itemProperties.mTextures);
+
+            MaterialPropertyTags materialProperties = mRenderMaterials.GetMaterial(materialTag);
+            auto geometriesData = mGeometries.GetResources(geometriesTags, nullptr);
+            auto textures = mTextures.GetResourceViews(texturesTags);
+
+
+
+            auto rootSig = mSignatures.GetSignature(materialProperties.mSignature);
+
+            auto pso = mPipelines.GetPipeline(materialProperties.mPSO);
+
+            auto constantBuffer = mShaderBuffers.GetBuffer(materialProperties.mShaderBuffer);
+
+            auto& sceneItem = mItems[tag];
+            sceneItem.mRootSignature = rootSig;
+            sceneItem.mPipelineState = pso;
+            sceneItem.mConstantBuffer = constantBuffer;
+            sceneItem.mGeometriesData = std::move(geometriesData);
+            sceneItem.mTextureResources = std::move(textures);
+
+            sceneItem.mTags = 
+            {
+                .mMaterialTag = materialTag,
+                .mGeometriesTags = std::move(geometriesTags),
+                .mTexturesTags = std::move(texturesTags),
+                .mRenderPassOrder =  itemProperties.mRenderOrder,
+                .mPsoCacheType = AssetCache::TagToType(materialProperties.mPSO)
+            };
+
+            results.push_back(&sceneItem);
             if (counter)
             {
                 ++(*counter);
             }
-            continue;
-        }
-
-        auto itemProperties = LoadBlob<ItemProperties>(mVTS, tag);
-
-        auto materialTag = mVTS.GetTag(itemProperties.mMaterial);
-        auto geometriesTags = mVTS.GetTags(itemProperties.mGeometries);
-        auto texturesTags = mVTS.GetTags(itemProperties.mTextures);
-
-        MaterialPropertyTags materialProperties = mRenderMaterials.GetMaterial(materialTag);
-        auto geometriesData = mGeometries.GetResources(geometriesTags, nullptr);
-        auto textures = mTextures.GetResourceViews(texturesTags);
-
-        auto rootSig = mSignatures.GetSignature(materialProperties.mSignature);
-
-        auto pso = mPipelines.GetPipeline(materialProperties.mPSO);
-
-        auto constantBuffer = mShaderBuffers.GetBuffer(materialProperties.mShaderBuffer);
-
-        auto& sceneItem = mItems[tag];
-        sceneItem.mRootSignature = rootSig;
-        sceneItem.mPipelineState = pso;
-        sceneItem.mConstantBuffer = constantBuffer;
-        sceneItem.mGeometriesData = std::move(geometriesData);
-        sceneItem.mTextureResources = std::move(textures);
-
-        sceneItem.mTags = 
-        {
-            .mMaterialTag = materialTag,
-            .mGeometriesTags = std::move(geometriesTags),
-            .mTexturesTags = std::move(texturesTags),
-            .mRenderPassOrder =  itemProperties.mRenderOrder,
-            .mPsoCacheType = AssetCache::TagToType(materialProperties.mPSO)
-        };
-
-        results.push_back(&sceneItem);
-        if (counter)
-        {
-            ++(*counter);
+#endif
         }
     }
 
