@@ -45,16 +45,12 @@ namespace yaget::script
     //--------------------------------------------------------------------------------------------------
     sol::protected_function_result GetError(const sol::state& luaState, sol::protected_function_result errorResult, const std::string& source, const io::Tag& tag);
 
-
     //--------------------------------------------------------------------------------------------------
     template <typename T>
-    T Execute(sol::state& luaState, const std::string& functionName, const std::string& source, const io::Tag& tag, ExecuteType execute = ExecuteType::AsIs)
+    T Execute(sol::state& luaState, sol::protected_function& luaFunction, const std::string& source, const io::Tag& tag)
     {
-        Run(luaState, source, tag, execute);
-
-        T result{};
-        auto luaFunction = GetFunction(luaState, functionName);
         auto functionResult = luaFunction();
+        T result{};
 
         try
         {
@@ -66,15 +62,26 @@ namespace yaget::script
             {
                 sol::error err = GetError(luaState, std::move(functionResult), source, tag);;
 		        std::string what = err.what();
-	            YLOG_ERROR("LUA", "Function: '%s' for Tag: '%s' did not execute. %s", functionName.c_str(), conv::ToString(tag).c_str(), what.c_str());
+	            YLOG_ERROR("LUA", "Function for Tag: '%s' did not execute. %s", conv::ToString(tag).c_str(), what.c_str());
             }
         }
         catch (const std::exception& ex)
         {
-            YLOG_ERROR("LUA", "Function: '%s' for Tag: '%s' did not execute. %s", functionName.c_str(), conv::ToString(tag).c_str(), ex.what());
+            YLOG_ERROR("LUA", "Function for Tag: '%s' did not execute. %s", conv::ToString(tag).c_str(), ex.what());
         }
 
         return result;
+       
+    }
+
+    //--------------------------------------------------------------------------------------------------
+    template <typename T>
+    T Execute(sol::state& luaState, const std::string& functionName, const std::string& source, const io::Tag& tag, ExecuteType execute = ExecuteType::AsIs)
+    {
+        Run(luaState, source, tag, execute);
+
+        auto luaFunction = GetFunction(luaState, functionName);
+        return Execute<T>(luaState, luaFunction, source, tag);
     }
 
 }
