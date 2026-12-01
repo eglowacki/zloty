@@ -51,7 +51,7 @@ namespace yaget::render
 
     public:
         using ProgressCallback = std::function<void(const comp::gs::InitEvent& event)>;
-        PipelineContext(DeviceB& device, sol::state* scriptState, io::VirtualTransportSystem& vts, const std::string& stagePrefix, const items::Director& director, ProgressCallback progressCallback);
+        PipelineContext(ScriptMappings& scriptMappings, DeviceB& device, io::VirtualTransportSystem& vts, const std::string& stagePrefix, const items::Director& director, ProgressCallback progressCallback);
         ~PipelineContext();
 
         void PreloadAssets(const std::string& stagePrefix);
@@ -71,9 +71,8 @@ namespace yaget::render
         void RebindMaterial(const io::Tag& tag, const MaterialPropertyTags& material);
         void HotRebindItemProperties(const Guid& guid);
 
-        ScriptMappings mScriptMappings;
+        ScriptMappings& mScriptMappings;
         DeviceB& mDevice;
-        sol::state* mScriptState{};
         size_t mResizeCallbackId{};
         DependencyGraph mDependencyGraph;
         RenderSignatures mRenderSignatures;

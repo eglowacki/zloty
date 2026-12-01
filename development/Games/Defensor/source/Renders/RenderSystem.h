@@ -40,6 +40,7 @@ namespace defensor::render
 
         math3d::Interpolator<colors::Color> mColorInterpolator;
         math3d::Interpolator<float> mMatrixInterpolator;
+        yaget::render::ScriptMappings mScriptMappings;
 
         using LevelPipelineContext = std::unique_ptr<yaget::render::PipelineContext>;
         LevelPipelineContext mPipelineContext;

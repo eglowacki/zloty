@@ -127,6 +127,7 @@
     <ClCompile Include="..\source\Script\Executant.cpp" />
     <ClCompile Include="..\source\Script\MathBinder.cpp" />
     <ClCompile Include="..\source\Script\ScriptState.cpp" />
+    <ClCompile Include="..\source\Script\ScriptStorage.cpp" />
     <ClCompile Include="..\source\sqlite\shell.c">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
@@ -285,6 +286,7 @@
     <ClInclude Include="..\include\Script\luacpp.h" />
     <ClInclude Include="..\include\Script\MathBinder.h" />
     <ClInclude Include="..\include\Script\ScriptState.h" />
+    <ClInclude Include="..\include\Script\ScriptStorage.h" />
     <ClInclude Include="..\include\sqlite\AccessHelpers.h" />
     <ClInclude Include="..\include\sqlite\SQLite.h" />
     <ClInclude Include="..\include\sqlite\sqlite3.h" />

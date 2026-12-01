@@ -87,9 +87,10 @@ namespace
 }
 
 //-------------------------------------------------------------------------------------------------
-yaget::render::RenderMaterialProperties::RenderMaterialProperties(PipelineTags& pipelineTags, io::VirtualTransportSystem& vts)
-    : mPipelineTags(pipelineTags)
-    , mVTS(vts)
+yaget::render::RenderMaterialProperties::RenderMaterialProperties(ScriptMappings& scriptMappings, PipelineTags& pipelineTags, io::VirtualTransportSystem& vts)
+    : mScriptMappings{ scriptMappings }
+    , mPipelineTags{ pipelineTags }
+    , mVTS{ vts }
 {
 }
 

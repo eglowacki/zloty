@@ -107,7 +107,7 @@ namespace yaget::render::scene
         using Section = io::VirtualTransportSystem::Section;
         using Sections = io::VirtualTransportSystem::Sections;
 
-        SceneItemsStorage(const ScriptMappings& scriptMappings,
+        SceneItemsStorage(ScriptMappings& scriptMappings,
                           RenderMaterialProperties& renderMaterials,
                           RenderSignatures& renderSignatures,
                           RenderPipelines& renderPipelines,
@@ -132,7 +132,7 @@ namespace yaget::render::scene
         static void SaveMappings(io::VirtualTransportSystem::Section fileName, io::VirtualTransportSystem& vts);
 
     private:
-        const ScriptMappings& mScriptMappings;
+        ScriptMappings& mScriptMappings;
         RenderMaterialProperties& mRenderMaterials;
         RenderSignatures& mSignatures;
         RenderPipelines& mPipelines;

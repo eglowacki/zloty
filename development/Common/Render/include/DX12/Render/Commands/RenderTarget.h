@@ -115,7 +115,7 @@ namespace yaget::render::commands
     class RenderTargetStorage
     {
     public:
-        RenderTargetStorage(ID3D12Device* device, const ScriptMappings& scriptMappings, platform::SwapChain& swapChain, TextureResources& textureResources, io::VirtualTransportSystem& vts);
+        RenderTargetStorage(ScriptMappings& scriptMappings, ID3D12Device* device, platform::SwapChain& swapChain, TextureResources& textureResources, io::VirtualTransportSystem& vts);
         ~RenderTargetStorage();
 
         // If render target exists, return it, otherwise return nullptr
@@ -148,8 +148,8 @@ namespace yaget::render::commands
 
         static RenderTarget* FindRenderTarget(const io::Tag& tag, size_t hashValue, const RenderTargetMap& renderTargetMap);
 
+        ScriptMappings& mScriptMappings;
         ID3D12Device* mDevice;
-        const ScriptMappings& mScriptMappings;
         platform::SwapChain& mSwapChain;
         TextureResources& mTextureResources;
         io::VirtualTransportSystem& mVTS;

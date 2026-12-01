@@ -261,9 +261,9 @@ bool yaget::render::commands::RenderTarget::Present(const time::GameClock& gameC
 
 
 //-------------------------------------------------------------------------------------------------
-yaget::render::commands::RenderTargetStorage::RenderTargetStorage(ID3D12Device* device, const ScriptMappings& scriptMappings, platform::SwapChain& swapChain, TextureResources& textureResources, io::VirtualTransportSystem& vts)
-    : mDevice{ device }
-    , mScriptMappings{ scriptMappings }
+yaget::render::commands::RenderTargetStorage::RenderTargetStorage(ScriptMappings& scriptMappings, ID3D12Device* device, platform::SwapChain& swapChain, TextureResources& textureResources, io::VirtualTransportSystem& vts)
+    : mScriptMappings{ scriptMappings }
+    , mDevice{ device }
     , mSwapChain{ swapChain }
     , mTextureResources{ textureResources }
     , mVTS{ vts }
@@ -364,11 +364,8 @@ void yaget::render::commands::RenderTargetStorage::Preload(const io::Tags& tags,
         const auto& loaderFunctionName = mScriptMappings.mAssetLoaderScriptMappings.at("RenderTarget");
         for (const auto& tag : tags)
         {
-            if (auto luaAsset = io::LoadAsset<io::LuaAsset>(mVTS, tag); luaAsset)
-            {
-                auto renderTargetSetup = script::Execute<RenderTargetSetup>(*mScriptMappings.mScriptState, loaderFunctionName, luaAsset->mSource, tag, script::ExecuteType::Safe);
-                SetupRenderTarget(tag, renderTargetSetup);
-            }
+            auto renderTargetSetup = mScriptMappings.mScriptStorage.ExecuteFunction<RenderTargetSetup>(tag, loaderFunctionName);
+            SetupRenderTarget(tag, renderTargetSetup);
 
             ++counter;
         }

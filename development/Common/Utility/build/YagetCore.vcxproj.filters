@@ -398,6 +398,9 @@
     <ClCompile Include="..\source\Components\CoordinatorSet.cpp">
       <Filter>Component Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\source\Script\ScriptStorage.cpp">
+      <Filter>Script Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\include\LoggerCpp\Channel.h">
@@ -874,6 +877,9 @@
     </ClInclude>
     <ClInclude Include="..\include\Components\RenderPassComponent.h">
       <Filter>Component Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\Script\ScriptStorage.h">
+      <Filter>Script Files</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

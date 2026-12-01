@@ -6,6 +6,7 @@
 #include "Render/Platform/Adapter.h"
 #include "Renders/RenderSystem.h"
 #include "Render/UI/FontRender.h"
+#include "Streams/Populators.h"
 
 
 extern "C" { __declspec(dllexport) extern const UINT D3D12SDKVersion = D3D12_SDK_VERSION;}
@@ -17,6 +18,9 @@ defensor::render::RenderSystem::RenderSystem(Messaging& messaging, Application& 
     : RenderSystemApp("RenderSystem", messaging, app, [this](auto&&... params) { OnUpdate(params...); }, coordinatorSet, false)
     , mColorInterpolator({ 0.4f, 0.6f, 0.9f, 1.0f }, { 0.6f, 0.9f, 0.4f, 1.0f })
     , mMatrixInterpolator(0.0f, 1.0f)
+    , mScriptMappings(GetCS().ScriptState(), 
+        PopulateMap<yaget::render::AssetLoaderScriptMappings>(io::VirtualTransportSystem::Section("=Settings@AssetLoaderScriptMappings"), mApp.VTS()), 
+        { GetCS().ScriptState(), mApp.VTS() })
 {
     mAssetPreloader.AddTask([this]()
     {
@@ -109,8 +113,7 @@ void defensor::render::RenderSystem::PreloadAssets()
 
     mPipelineContext = nullptr;
 
-    auto scriptState = GetCS().ScriptState();
-    mPipelineContext = std::make_unique<yaget::render::PipelineContext>(GetDevice(), scriptState, mApp.VTS(), "Boot", mApp.Director(), [this](const auto event){ mMessaging.Dispatch(event, Messaging::DispatcherType::Logic); } );
+    mPipelineContext = std::make_unique<yaget::render::PipelineContext>(mScriptMappings, GetDevice(), mApp.VTS(), "Boot", mApp.Director(), [this](const auto event){ mMessaging.Dispatch(event, Messaging::DispatcherType::Logic); } );
 
 
     mPipelineContext->PreloadAssets("");

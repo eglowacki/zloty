@@ -15,6 +15,9 @@
 #pragma once
 
 #include "YagetCore.h"
+#include "Script/ComponentBinder.h"
+#include "Script/ScriptStorage.h"
+
 #include <wrl/client.h>
 
 namespace sol
@@ -61,6 +64,7 @@ namespace yaget::render
     {
         sol::state* mScriptState{};
         AssetLoaderScriptMappings mAssetLoaderScriptMappings;
+        script::ScriptStorage mScriptStorage;
     };
 
 

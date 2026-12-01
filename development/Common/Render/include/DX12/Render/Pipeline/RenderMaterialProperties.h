@@ -13,6 +13,7 @@
 //! \file
 #pragma once
 
+#include "Render/RenderCore.h"
 #include "Render/Cache/CacheWatcher.h"
 
 namespace yaget
@@ -37,7 +38,7 @@ namespace yaget::render
     class RenderMaterialProperties
     {
     public:
-        RenderMaterialProperties(PipelineTags& pipelineTags, io::VirtualTransportSystem& vts);
+        RenderMaterialProperties(ScriptMappings& scriptMappings, PipelineTags& pipelineTags, io::VirtualTransportSystem& vts);
         ~RenderMaterialProperties();
 
         MaterialPropertyTags GetMaterial(const io::Tag& tag);
@@ -49,6 +50,7 @@ namespace yaget::render
         static void SaveMappings(io::VirtualTransportSystem::Section fileName, io::VirtualTransportSystem& vts);
 
     private:
+        ScriptMappings& mScriptMappings;
         PipelineTags& mPipelineTags;
         io::VirtualTransportSystem& mVTS;
 
