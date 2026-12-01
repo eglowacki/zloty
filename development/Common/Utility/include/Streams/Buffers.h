@@ -304,10 +304,7 @@ namespace yaget::io
             return util::ExpendEnv(mVTSName, nullptr);
         }
 
-        bool operator==(const Tag& tag) const
-        {
-            return mName == tag.mName && mGuid == tag.mGuid && mVTSName == tag.mVTSName && mSectionName == tag.mSectionName;
-        }
+        auto operator<=>(const Tag&) const = default;
 
         bool IsValid() const { return mGuid.IsValid(); }
         Tag operator()() const { return *this; }

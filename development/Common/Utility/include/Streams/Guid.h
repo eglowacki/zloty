@@ -51,15 +51,14 @@ namespace yaget
         Guid();
         Guid(const Guid& other);
         Guid &operator=(const Guid& other);
-        bool operator==(const Guid& other) const;
-        bool operator!=(const Guid& other) const;
-        bool operator<(const Guid& other) const;
 
         std::string str() const;
         operator std::string() const;
         const DataBuffer& bytes() const;
         void swap(Guid &other);
         bool IsValid() const;
+
+        auto operator<=>(const Guid&) const = default;
 
     private:
         void zeroify();

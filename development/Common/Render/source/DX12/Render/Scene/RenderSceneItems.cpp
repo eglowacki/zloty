@@ -64,7 +64,6 @@ namespace
         }
 
         yaget_lua_env.new_usertype<SceneItemSetup>("SceneItemSetup",
-            //sol::constructors<ItemPropertiesSetup()>(),
             "Material", &SceneItemSetup::mMaterial,
             "Geometries", &SceneItemSetup::mGeometries,
             "Textures", &SceneItemSetup::mTextures,

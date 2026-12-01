@@ -1,4 +1,5 @@
 {
     "RenderTarget": "GetRenderTarget",
-    "SceneItem": "GetSceneItem"
+    "SceneItem": "GetSceneItem",
+    "MaterialProperty": "GetMaterialProperty"
 }

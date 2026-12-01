@@ -231,25 +231,6 @@ yaget::Guid &yaget::Guid::operator=(const Guid &other)
 }
 
 
-// overload equality operator
-bool yaget::Guid::operator==(const Guid &other) const
-{
-    return _bytes == other._bytes;
-}
-
-
-// overload inequality operator
-bool yaget::Guid::operator!=(const Guid &other) const
-{
-    return !((*this) == other);
-}
-
-// overload less then operator
-bool yaget::Guid::operator<(const Guid &other) const
-{
-    return _bytes < other._bytes;
-}
-
 // member swap function
 void yaget::Guid::swap(Guid &other)
 {
