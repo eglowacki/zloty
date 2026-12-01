@@ -35,6 +35,8 @@ namespace
         DXGI_FORMAT mDepthStencilFormat{};
         colors::Color mColorClear{ colors::Black };
         yaget::render::commands::DepthStencilClear mDepthStencilClear{};
+
+        auto operator<=>(const RenderTargetSetup&) const = default;
     };
 
     void BindRenderTargetSetup(sol::state& scriptState, const char* additionalNamespace)
@@ -364,8 +366,10 @@ void yaget::render::commands::RenderTargetStorage::Preload(const io::Tags& tags,
         const auto& loaderFunctionName = mScriptMappings.mAssetLoaderScriptMappings.at("RenderTarget");
         for (const auto& tag : tags)
         {
-            auto renderTargetSetup = mScriptMappings.mScriptStorage.ExecuteFunction<RenderTargetSetup>(tag, loaderFunctionName);
-            SetupRenderTarget(tag, renderTargetSetup);
+            if (auto renderTargetSetup = mScriptMappings.mScriptStorage.ExecuteFunction<RenderTargetSetup>(tag, loaderFunctionName); renderTargetSetup != RenderTargetSetup{})
+            {
+                SetupRenderTarget(tag, renderTargetSetup);
+            }
 
             ++counter;
         }

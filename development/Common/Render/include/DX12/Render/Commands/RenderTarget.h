@@ -66,6 +66,8 @@ namespace yaget::render::commands
 
         float mDepth = 1.0f;
         uint8_t mStencil = 0;
+
+        auto operator<=>(const DepthStencilClear&) const = default;
     };
 
 

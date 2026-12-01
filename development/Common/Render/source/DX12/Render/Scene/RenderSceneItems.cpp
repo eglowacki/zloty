@@ -22,6 +22,8 @@ namespace
         yaget::Strings mTextures;
 
         uint32_t mRenderOrder{ yaget::render::scene::SceneItem::PassOrderIndependent};
+
+        auto operator<=>(const SceneItemSetup&) const = default;
     };
 
     yaget::render::scene::SceneItem::AssetTags ResolveSceneItemTags(const SceneItemSetup& sceneItemSetup, const yaget::io::VirtualTransportSystem& vts)
@@ -302,24 +304,26 @@ std::vector<yaget::render::scene::SceneItem*> yaget::render::scene::SceneItemsSt
                 continue;
             }
 
-            auto sceneItemSetup = mScriptMappings.mScriptStorage.ExecuteFunction<SceneItemSetup>(tag, loaderFunctionName);
+            if (auto sceneItemSetup = mScriptMappings.mScriptStorage.ExecuteFunction<SceneItemSetup>(tag, loaderFunctionName); sceneItemSetup != SceneItemSetup{})
+            {
+                auto& sceneItem = mItems[tag];
+                sceneItem.mTags = ResolveSceneItemTags(sceneItemSetup, mVTS);
 
-            auto& sceneItem = mItems[tag];
-            sceneItem.mTags = ResolveSceneItemTags(sceneItemSetup, mVTS);
+                MaterialPropertyTags materialProperties = mRenderMaterials.GetMaterial(sceneItem.mTags.mMaterialTag);
+                auto geometriesData = mGeometries.GetResources(sceneItem.mTags.mGeometriesTags, nullptr);
+                auto textures = mTextures.GetResourceViews(sceneItem.mTags.mTexturesTags);
 
-            MaterialPropertyTags materialProperties = mRenderMaterials.GetMaterial(sceneItem.mTags.mMaterialTag);
-            auto geometriesData = mGeometries.GetResources(sceneItem.mTags.mGeometriesTags, nullptr);
-            auto textures = mTextures.GetResourceViews(sceneItem.mTags.mTexturesTags);
+                sceneItem.mTags.mPsoCacheType = AssetCache::TagToType(materialProperties.mPSO);
 
-            sceneItem.mTags.mPsoCacheType = AssetCache::TagToType(materialProperties.mPSO);
+                sceneItem.mGeometriesData = std::move(geometriesData);
+                sceneItem.mTextureResources = std::move(textures);
+                sceneItem.mRootSignature = mSignatures.GetSignature(materialProperties.mSignature);
+                sceneItem.mPipelineState = mPipelines.GetPipeline(materialProperties.mPSO);
+                sceneItem.mConstantBuffer = mShaderBuffers.GetBuffer(materialProperties.mShaderBuffer);
 
-            sceneItem.mGeometriesData = std::move(geometriesData);
-            sceneItem.mTextureResources = std::move(textures);
-            sceneItem.mRootSignature = mSignatures.GetSignature(materialProperties.mSignature);
-            sceneItem.mPipelineState = mPipelines.GetPipeline(materialProperties.mPSO);
-            sceneItem.mConstantBuffer = mShaderBuffers.GetBuffer(materialProperties.mShaderBuffer);
+                results.push_back(&sceneItem);
+            }
 
-            results.push_back(&sceneItem);
             if (counter)
             {
                 ++(*counter);
