@@ -115,7 +115,6 @@ void defensor::render::RenderSystem::PreloadAssets()
 
     mPipelineContext = std::make_unique<yaget::render::PipelineContext>(mScriptMappings, GetDevice(), mApp.VTS(), "Boot", mApp.Director(), [this](const auto event){ mMessaging.Dispatch(event, Messaging::DispatcherType::Logic); } );
 
-
     mPipelineContext->PreloadAssets("");
     //mMessaging.Dispatch(items::StageEvent{ "Main Menu", items::db_stage::BlendOp::Replace }, Messaging::DispatcherType::Logic);
 
