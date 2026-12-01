@@ -278,6 +278,24 @@
     <CopyFileToFolders Include="data\SceneItems\SpaceBackground.lua">
       <Filter>Data Files\SceneItems</Filter>
     </CopyFileToFolders>
+    <CopyFileToFolders Include="data\Materials\BasicMaterial.lua">
+      <Filter>Data Files\Materials</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\Materials\BasicTextureMaterial.lua">
+      <Filter>Data Files\Materials</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\Materials\DefensorBulletMaterial.lua">
+      <Filter>Data Files\Materials</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\Materials\DefensorShipMaterial.lua">
+      <Filter>Data Files\Materials</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\Materials\FontMaterial.lua">
+      <Filter>Data Files\Materials</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\Materials\ScreenQuadMaterial.lua">
+      <Filter>Data Files\Materials</Filter>
+    </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\MainGame.h">

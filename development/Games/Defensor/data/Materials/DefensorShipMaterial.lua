@@ -1,0 +1,7 @@
+-- {
+--     "VertexShader": "VertexShaders@DefensorShip",
+--     "PixelShader": "PixelShaders@DefensorShip",
+--     "BlendMode": "BlendModeAdditive",
+--     "DepthState": "DepthStateOn",
+--     "RasterizerState": "RasterizerStateCounterClockwise"
+-- }

@@ -1,0 +1,7 @@
+-- {
+--     "VertexShader": "VertexShaders@Basic",
+--     "PixelShader": "PixelShaders@Basic",
+--     "BlendMode": "BlendModeOpaque",
+--     "DepthState": "DepthStencilStateOn",
+--     "RasterizerState": "RasterizerStateCounterClockwise"
+-- }
