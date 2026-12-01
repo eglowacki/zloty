@@ -153,7 +153,8 @@ void yaget::render::PipelineContext::PreloadAssets(const std::string& stagePrefi
 
     mProgressCallback(comp::gs::InitEvent{ .mNumItems = static_cast<int32_t>(numAssetsToLoad), .mItemsProcessed = &counter, .mText = std::format("Preloading {}{} Materials...", materialTags.size(), formatedSuffix) });
     auto materials = mRenderMaterials.GetMaterials(materialTags);
-    yaget::platform::Sleep(sleepTime, time::kSecondUnit);                                            for (const auto& [material, matTag] : std::views::zip(materials, materialTags))
+    yaget::platform::Sleep(sleepTime, time::kSecondUnit);
+    for (const auto& [material, matTag] : std::views::zip(materials, materialTags))
     {
         RebindMaterial(matTag, material);
         ++counter;
