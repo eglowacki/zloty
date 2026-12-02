@@ -164,3 +164,139 @@ sol::protected_function_result yaget::script::GetError(const sol::state& luaStat
     LuaErrorHandler errorHandler{ source, tag };
     return errorHandler.operator()(luaState.lua_state(), std::move(errorResult));
 }
+
+
+//--------------------------------------------------------------------------------------------------
+std::string yaget::script::ParseEnvironment(sol::state& luaState, const std::string& /*environmentNames*/)
+{
+    std::string result;
+
+    //auto envTable = luaState.globals();
+
+    result = ParseEnvironment(luaState["_G"]["yaget"]["render"]["DXGI_FORMAT"]);
+
+    //auto namespaces = conv::Split(environmentNames, ".", true);
+    //if (!namespaces.empty())
+    //{
+    //    auto envTable = luaState[*namespaces.begin()];
+
+    //    result += std::format("Environment: '{}'\n", *namespaces.begin());
+    //    namespaces.erase(namespaces.begin());
+    //    result += ParseEnvironment(envTable);
+
+    //    for (const auto& tableName : namespaces)
+    //    {
+    //        envTable = envTable[tableName];
+
+    //        result += std::format("Environment: '{}'\n", tableName);
+    //        result += ParseEnvironment(envTable);
+    //    }
+    //}
+
+    return result;
+}
+
+
+//--------------------------------------------------------------------------------------------------
+std::string yaget::script::ParseEnvironment(const sol::table& luaTable)
+{
+    std::string result;
+    if (luaTable.valid())
+    {
+        auto t = luaTable.get_type();
+        t;
+        auto tableSize = luaTable.size();
+        tableSize;
+
+
+        for (const auto& [key, value] : luaTable)
+        {
+            std::string keyResult;
+
+            const auto keyType = key.get_type();
+            std::string tableName;
+            switch (keyType)
+            {
+                case sol::type::string:
+                    tableName = key.as<std::string>();
+                    keyResult = std::format("String: '{}'", tableName);
+                    if (tableName == "DXGI_FORMAT")
+                    {
+                        int z = 0;
+                        z;
+                    }
+                    break;
+                case sol::type::number:
+                    keyResult = std::format("Number: {}", key.as<double>());
+                    break;
+                case sol::type::boolean:
+                    keyResult = std::format("Boolean: {}", key.as<bool>());
+                    break;
+                case sol::type::function:
+                    keyResult = std::format("Function: {}", "function");//key.as<sol::function>());
+                    break;
+                case sol::type::userdata:
+                    keyResult = std::format("Userdata: {}", "userdata");//, key.as<sol::userdata>());
+                    break;
+                case sol::type::lightuserdata:
+                    keyResult = std::format("Lightuserdata: {}", "lightuserdata");// key.as<sol::lightuserdata>());
+                    break;
+                case sol::type::table:
+                    keyResult = std::format("Table: {}", "table");//ParseEnvironment(key.as<sol::table>());
+                    break;
+                default:
+                    keyResult = magic_enum::enum_name(keyType);
+                    break;
+            }
+
+            std::string valueResult;
+
+            const auto valueType = value.get_type();
+            switch (valueType)
+            {
+                case sol::type::string:
+                    valueResult = std::format("String: '{}'", value.as<std::string>());
+                    break;
+                case sol::type::number:
+                    valueResult = std::format("Number: {}", value.as<double>());
+                    break;
+                case sol::type::boolean:
+                    valueResult = std::format("Boolean: {}", value.as<bool>());
+                    break;
+                case sol::type::function:
+                    valueResult = std::format("Function: {}", "function");//value.as<sol::function>());
+                    break;
+                case sol::type::userdata:
+                    valueResult = std::format("Userdata: {}", "userdata");//value.as<sol::userdata>());
+                    break;
+                case sol::type::lightuserdata:
+                    valueResult = std::format("Lightuserdata: {}", "lightuserdata");//value.as<sol::lightuserdata>());
+                    break;
+                case sol::type::table:
+                    if (!tableName.empty())
+                    {
+                        //auto valueTable = value.as<sol::table>();
+                        //auto valueTable = luaTable[tableName].get_or_create<sol::table>();
+                        //auto valueTable = luaTable.get_or_create[tableName];
+                        //auto tableSize = valueTable.size();
+                        //tableSize;
+                        int z = 0;
+                        z;
+                        //valueResult = ParseEnvironment(value.as<sol::userdata>()[tableName]);
+                    }
+                    else
+                    {
+                        valueResult = std::format("Table: {}", "table");//value.as<sol::userdata>());
+                    }
+                    break;
+                default:
+                    valueResult = magic_enum::enum_name(valueType);
+                    break;
+            }
+
+            result += std::format("{} - {}\n", keyResult, valueResult);
+        }
+    }
+
+    return result;
+}

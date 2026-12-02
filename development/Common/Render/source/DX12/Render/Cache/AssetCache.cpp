@@ -82,6 +82,63 @@ yaget::render::AssetCache::TagToAssetCacheTypeMap yaget::render::AssetCache::mTa
 
 
 //-------------------------------------------------------------------------------------------------
+void yaget::render::BindAssetCache(sol::state& scriptState, const char* additionalNamespace)
+{
+    using namespace yaget;
+
+    auto yaget_lua_env = scriptState["yaget"].get_or_create<sol::table>();
+    if (additionalNamespace)
+    {
+        yaget_lua_env = yaget_lua_env[additionalNamespace].get_or_create<sol::table>();
+    }
+
+    yaget_lua_env.new_enum<render::AssetCacheType>("AssetCacheType", {
+       { "VertexPosition", render::AssetCacheType::VertexPosition },
+       { "VertexTexture0", render::AssetCacheType::VertexTexture0 },
+       { "VertexTexture1", render::AssetCacheType::VertexTexture1 },
+       { "VertexNormal", render::AssetCacheType::VertexNormal },
+       { "VertexColor", render::AssetCacheType::VertexColor },
+
+       { "PixelColor", render::AssetCacheType::PixelColor },
+       { "PixelTexture0", render::AssetCacheType::PixelTexture0 },
+       { "PixelTexture1", render::AssetCacheType::PixelTexture1 },
+
+       { "BlendModeOpaque", render::AssetCacheType::BlendModeOpaque },
+       { "BlendModeAlpha", render::AssetCacheType::BlendModeAlpha },
+       { "BlendModeAdditive", render::AssetCacheType::BlendModeAdditive },
+       { "BlendModeNonPremultiplied", render::AssetCacheType::BlendModeNonPremultiplied },
+
+       { "RasterizerStateNone", render::AssetCacheType::RasterizerStateNone },
+       { "RasterizerStateClockwise", render::AssetCacheType::RasterizerStateClockwise },
+       { "RasterizerStateCounterClockwise", render::AssetCacheType::RasterizerStateCounterClockwise },
+       { "RasterizerStateWireframe", render::AssetCacheType::RasterizerStateWireframe },
+
+       { "DepthStateNone", render::AssetCacheType::DepthStateNone },
+       { "DepthStateOn", render::AssetCacheType::DepthStateOn },
+       { "DepthStateRead", render::AssetCacheType::DepthStateRead },
+       { "DepthStencilStateOn", render::AssetCacheType::DepthStencilStateOn },
+
+       { "TopologyStatePoint", render::AssetCacheType::TopologyStatePoint },
+       { "TopologyStateLine", render::AssetCacheType::TopologyStateLine },
+       { "TopologyStateTriangle", render::AssetCacheType::TopologyStateTriangle },
+
+       { "NumRTVTargetsOne", render::AssetCacheType::NumRTVTargetsOne },
+       { "NumRTVTargetsTwo", render::AssetCacheType::NumRTVTargetsTwo },
+       { "NumRTVTargetsThree", render::AssetCacheType::NumRTVTargetsThree },
+       { "NumRTVTargetsFour", render::AssetCacheType::NumRTVTargetsFour },
+
+       { "RTVFormatRGBA8", render::AssetCacheType::RTVFormatRGBA8 },
+       { "RTVFormatRGBA16F", render::AssetCacheType::RTVFormatRGBA16F },
+       { "RTVFormatRGBA32F", render::AssetCacheType::RTVFormatRGBA32F },
+       { "DSVFormatD24S8", render::AssetCacheType::DSVFormatD24S8 },
+       { "DSVFormatD32F", render::AssetCacheType::DSVFormatD32F },
+
+       { "ShaderBuffer", render::AssetCacheType::ShaderBuffer }
+        });
+}
+
+
+//-------------------------------------------------------------------------------------------------
 void yaget::render::AssetCache::PopulateMappings(const Section& /*fileName*/, io::VirtualTransportSystem& /*vts*/)
 {
     //PopulateMap<TypeToSectionMap>(fileName, vts, TypeToSection);

@@ -118,5 +118,7 @@ void defensor::render::RenderSystem::PreloadAssets()
     mPipelineContext->PreloadAssets("");
     //mMessaging.Dispatch(items::StageEvent{ "Main Menu", items::db_stage::BlendOp::Replace }, Messaging::DispatcherType::Logic);
 
+    //auto environmentResult = script::ParseEnvironment(*mScriptMappings.mScriptState, "yaget.render");
+    //environmentResult;
     SetTickEnabled(true);
 }

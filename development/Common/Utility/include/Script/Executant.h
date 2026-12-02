@@ -27,9 +27,6 @@ namespace sol
 namespace yaget::script
 {
     //--------------------------------------------------------------------------------------------------
-    //std::string Run(const std::string& sourceText);
-
-    //--------------------------------------------------------------------------------------------------
     enum class ExecuteType
     {
         AsIs,
@@ -37,15 +34,18 @@ namespace yaget::script
     };
 
     //--------------------------------------------------------------------------------------------------
+    // Run specific script source code, which can be a function or just a script to execute
     bool Run(sol::state& luaState, const std::string& source, const io::Tag& tag, ExecuteType execute = ExecuteType::AsIs);
 
     //--------------------------------------------------------------------------------------------------
+    // find and return function associated with lua state
     sol::protected_function GetFunction(sol::state& luaState, const std::string& functionName);
 
     //--------------------------------------------------------------------------------------------------
     sol::protected_function_result GetError(const sol::state& luaState, sol::protected_function_result errorResult, const std::string& source, const io::Tag& tag);
 
     //--------------------------------------------------------------------------------------------------
+    // Execute a script for a specific function. source and tag are used only for error reporting.
     template <typename T>
     T Execute(sol::state& luaState, sol::protected_function& luaFunction, const std::string& source, const io::Tag& tag)
     {
@@ -75,6 +75,7 @@ namespace yaget::script
     }
 
     //--------------------------------------------------------------------------------------------------
+    // Execute a script for a specific function<name>
     template <typename T>
     T Execute(sol::state& luaState, const std::string& functionName, const std::string& source, const io::Tag& tag, ExecuteType execute = ExecuteType::AsIs)
     {
@@ -83,5 +84,15 @@ namespace yaget::script
         auto luaFunction = GetFunction(luaState, functionName);
         return Execute<T>(luaState, luaFunction, source, tag);
     }
+
+
+    //--------------------------------------------------------------------------------------------------
+    // Return text representing all variables, functions and user data in an environment
+    // environmentNames is one or more 'namespaces' separated by .
+    std::string ParseEnvironment(sol::state& luaState, const std::string& environmentNames);
+
+    //--------------------------------------------------------------------------------------------------
+    // same as above, but only dumps this lua table
+    std::string ParseEnvironment(const sol::table& luaTable);
 
 }

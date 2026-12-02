@@ -12,6 +12,8 @@
 //////////////////////////////////////////////////////////////////////
 //! \file
 #pragma once
+
+#include "Render/RenderCore.h"
 #include "Streams/Buffers.h"
 #include "VTS/VirtualTransportSystem.h"
 #include <magic_enum/magic_enum.hpp>
@@ -264,6 +266,9 @@ namespace yaget::render
         cacheType = result;
     }
 
+    //----------------------------------------------------------------------------------------------------------------------------------
+    void BindAssetCache(sol::state& scriptState, const char* additionalNamespace);
+
 }
 
 
@@ -327,4 +332,5 @@ inline yaget::render::AssetCacheType yaget::conv::FromString(const char* value)
 {
     return conv::Convertor<render::AssetCacheType>::FromString(value);
 }
+
 

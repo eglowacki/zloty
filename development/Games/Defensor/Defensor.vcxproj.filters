@@ -152,9 +152,6 @@
     <CopyFileToFolders Include="data\Manifest\ShaderCompileOptions.json">
       <Filter>Data Files\Manifest</Filter>
     </CopyFileToFolders>
-    <CopyFileToFolders Include="data\Materials\BasicMaterial.json">
-      <Filter>Data Files\Materials</Filter>
-    </CopyFileToFolders>
     <CopyFileToFolders Include="data\Images\Blue.bmp">
       <Filter>Data Files\Images</Filter>
     </CopyFileToFolders>
@@ -170,9 +167,6 @@
     <CopyFileToFolders Include="data\Manifest\ShaderReflectionOptions.json">
       <Filter>Data Files\Manifest</Filter>
     </CopyFileToFolders>
-    <CopyFileToFolders Include="data\Materials\BasicTextureMaterial.json">
-      <Filter>Data Files\Materials</Filter>
-    </CopyFileToFolders>
     <CopyFileToFolders Include="data\Shaders\Pixel\BasicTexture.ps">
       <Filter>Data Files\Shaders</Filter>
     </CopyFileToFolders>
@@ -181,9 +175,6 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="data\Geometry\Rectangle.geom">
       <Filter>Data Files\Geometry</Filter>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="data\Materials\ScreenQuadMaterial.json">
-      <Filter>Data Files\Materials</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="data\Geometry\ScreenQuad.geom">
       <Filter>Data Files\Geometry</Filter>
@@ -199,9 +190,6 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="data\Geometry\Defensor-Ship.geom">
       <Filter>Data Files\Geometry</Filter>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="data\Materials\DefensorShipMaterial.json">
-      <Filter>Data Files\Materials</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="data\Shaders\Vertex\Basic.vs">
       <Filter>Data Files\Shaders</Filter>
@@ -221,17 +209,11 @@
     <CopyFileToFolders Include="data\Shaders\Vertex\Font.vs">
       <Filter>Data Files\Shaders</Filter>
     </CopyFileToFolders>
-    <CopyFileToFolders Include="data\Materials\FontMaterial.json">
-      <Filter>Data Files\Materials</Filter>
-    </CopyFileToFolders>
     <CopyFileToFolders Include="data\Geometry\MediumFont.geom">
       <Filter>Data Files\Geometry</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="data\Images\DefensorBullet.png">
       <Filter>Data Files\Images</Filter>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="data\Materials\DefensorBulletMaterial.json">
-      <Filter>Data Files\Materials</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="data\Shaders\Vertex\DefensorBullet.vs">
       <Filter>Data Files\Shaders</Filter>

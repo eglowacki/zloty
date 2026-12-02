@@ -168,8 +168,8 @@
                 },
                 {
                     "Materials": {
-                        "Converters": "JSON",
-                        "Filters": [ "*.json" ],
+                        "Converters": "LUA",
+                        "Filters": [ "*.lua" ],
                         "Path": [ "$(DataFolder)/Data/Materials" ],
                         "ReadOnly": true,
                         "Recursive": true
@@ -177,8 +177,8 @@
                 },
                 {
                     "MaterialsWrite": {
-                        "Converters": "JSON",
-                        "Filters": [ "*.json" ],
+                        "Converters": "LUA",
+                        "Filters": [ "*.lua" ],
                         "Path": [ "$(DataFolder)../../../../Games/Defensor/data/Materials" ],
                         "ReadOnly": false,
                         "Recursive": false
