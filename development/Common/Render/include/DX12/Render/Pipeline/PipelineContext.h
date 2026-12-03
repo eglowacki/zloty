@@ -33,6 +33,7 @@
 #include "Render/Pipeline/ShaderBuffers.h"
 #include "Render/UI/FontRender.h"
 #include "Render/Scene/RenderSceneItems.h"
+#include "Render/Scene/RenderScenePass.h"
 #include "Render/Device.h"
 #include "Render/Components/RenderComponent.h"
 
@@ -89,6 +90,7 @@ namespace yaget::render
         scene::SceneItemsStorage mSceneItemsStorage;
         ui::FontStorage mFontStorage;
         commands::RenderPasses mRenderPasses;
+        ScenePassStorage mScenePassStorage;
 
         io::VirtualTransportSystem& mVTS;
         ProgressCallback mProgressCallback;

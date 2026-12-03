@@ -56,6 +56,9 @@
     <Filter Include="Source Files\ComponentPatterns Files">
       <UniqueIdentifier>{0e13a150-9677-41c8-9967-c266788c5023}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Data Files\ScenePasses">
+      <UniqueIdentifier>{3f258ba6-26b1-4ffb-8df5-84e2ccc170b9}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="source\Main.cpp">
@@ -274,6 +277,9 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="data\Materials\ScreenQuadMaterial.lua">
       <Filter>Data Files\Materials</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\ScenePasses\Background.lua">
+      <Filter>Data Files\ScenePasses</Filter>
     </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>

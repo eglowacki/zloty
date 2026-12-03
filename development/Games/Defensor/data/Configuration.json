@@ -194,6 +194,15 @@
                     }
                 },
                 {
+                    "ScenePasses": {
+                        "Converters": "LUA",
+                        "Filters": [ "*.lua" ],
+                        "Path": [ "$(DataFolder)/Data/ScenePasses" ],
+                        "ReadOnly": true,
+                        "Recursive": true
+                    }
+                },
+                {
                     "RenderPasses": {
                         "Converters": "JSON",
                         "Filters": [ "*.json" ],

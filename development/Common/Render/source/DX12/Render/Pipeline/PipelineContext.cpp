@@ -97,6 +97,7 @@ yaget::render::PipelineContext::PipelineContext(ScriptMappings& scriptMappings, 
                          vts, GetSection("SceneItems", stagePrefix) }
     , mFontStorage{ mRenderGeometries, mGeometryResources, mSceneItemsStorage, vts }
     , mRenderPasses{ vts, mDevice.GetWindowFrame() }
+    , mScenePassStorage{ mScriptMappings, vts }
     , mVTS{ vts }
     , mProgressCallback{ progressCallback }
 {
@@ -125,8 +126,9 @@ void yaget::render::PipelineContext::PreloadAssets(const std::string& stagePrefi
     auto textureTags = GetAssetTags("Images", vts, stagePrefix);
     auto materialTags = GetAssetTags("Materials", vts, stagePrefix);
     auto sceneItemsTags = GetAssetTags("SceneItems", vts, stagePrefix);
+    auto scenePassesTags = GetAssetTags("ScenePasses", vts, stagePrefix);
 
-    auto numAssetsToLoad = renderTargetsTags.size() + vertexShaderTags.size() + pixelShaderTags.size() + (geometryTags.size() * 2) + (textureTags.size() * 2) + materialTags.size() + sceneItemsTags.size();
+    auto numAssetsToLoad = renderTargetsTags.size() + vertexShaderTags.size() + pixelShaderTags.size() + (geometryTags.size() * 2) + (textureTags.size() * 2) + materialTags.size() + sceneItemsTags.size() + scenePassesTags.size();
 
     constexpr auto sleepTime = 0;
     const std::string formatedSuffix = stagePrefix.empty() ? "" : std::format(" {}", stagePrefix);
@@ -161,6 +163,10 @@ void yaget::render::PipelineContext::PreloadAssets(const std::string& stagePrefi
 
     mProgressCallback(comp::gs::InitEvent{ .mNumItems = static_cast<int32_t>(numAssetsToLoad), .mItemsProcessed = &counter, .mText = std::format("Preloading {}{} Items...", sceneItemsTags.size(), formatedSuffix) });
     mSceneItemsStorage.Preload(sceneItemsTags, counter);
+    yaget::platform::Sleep(sleepTime, time::kSecondUnit);
+
+    mProgressCallback(comp::gs::InitEvent{ .mNumItems = static_cast<int32_t>(numAssetsToLoad), .mItemsProcessed = &counter, .mText = std::format("Preloading {}{} Scene Passes...", scenePassesTags.size(), formatedSuffix) });
+    mScenePassStorage.Preload(scenePassesTags, counter);
     yaget::platform::Sleep(sleepTime, time::kSecondUnit);
 
     //---------------------------------------------------------------------------------

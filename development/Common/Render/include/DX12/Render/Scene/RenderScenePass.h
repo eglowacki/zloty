@@ -16,9 +16,33 @@
 #pragma once
 
 #include "Render/RenderCore.h"
+#include "Components/GameSystem.h"
 
 
 namespace yaget::render
 {
+    class ScenePass
+    {
+    public:
+        ScenePass();
+        ~ScenePass();
+
+    };
+
+    //-------------------------------------------------------------------------------------------------
+    class ScenePassStorage
+    {
+    public:
+        ScenePassStorage(ScriptMappings& scriptMappings, io::VirtualTransportSystem& vts);
+        ~ScenePassStorage();
+
+        ScenePass* GetScenePass(const io::Tag& tag);
+
+        void Preload(const io::Tags& tags, comp::gs::mt::InitCounter& counter);
+
+    private:
+        ScriptMappings& mScriptMappings;
+        io::VirtualTransportSystem& mVTS;
+    };
     
 }
