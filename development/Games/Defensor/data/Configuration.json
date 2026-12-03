@@ -59,15 +59,6 @@
                     }
                 },
                 {
-                    "Persistance": {
-                        "Converters": "PERS",
-                        "Filters": [ "*.pers" ],
-                        "Path": [ "$(AppFolder)" ],
-                        "ReadOnly": true,
-                        "Recursive": false
-                    }
-                },
-                {
                     "Scripts": {
                         "Converters": "LUA",
                         "Filters": [ "*.lua" ],

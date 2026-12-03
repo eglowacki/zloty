@@ -4,7 +4,7 @@
   "Items": [
     {
       "Id": "deb556c4-8436-4f28-acaa-f1aae1bd499b",
-      "Command": "--config_value=Init.ItemsFile='Persistance@PlayerTest'"
+      "Command": "--config_value=Init.ItemsFile='Scripts@LoadItems'"
     },
     {
       "Id": "dd1df490-b15a-4274-b3a6-72b74ebb8be2",

@@ -1,6 +1,5 @@
 #include "Core/ErrorHandlers.h"
 #include "HashUtilities.h"
-#include "Json/JsonHelpers.h"
 #include "Render/Commands/RenderCommandList.h"
 #include "Render/Commands/RenderCommandListStates.h"
 #include "Render/Commands/RenderTarget.h"
@@ -9,8 +8,7 @@
 #include "Render/Pipeline/RenderTextures.h"
 #include "Render/Platform/SwapChain.h"
 #include "Render/RenderStringHelpers.h"
-#include "Script/Executant.h"
-#include "sol/sol.hpp"
+#include "Script/ScriptStorage.h"
 
 
 namespace

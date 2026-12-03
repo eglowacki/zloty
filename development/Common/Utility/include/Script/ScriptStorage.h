@@ -16,7 +16,7 @@
 #pragma once
 
 #include "Executant.h"
-#include "sol/sol.hpp"
+#include "Script/ScriptState.h"
 #include "Streams/Buffers.h"
 #include "VTS/ResolvedAssets.h"
 

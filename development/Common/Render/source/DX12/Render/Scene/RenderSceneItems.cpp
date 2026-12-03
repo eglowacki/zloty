@@ -7,10 +7,7 @@
 #include "Render/Pipeline/RenderTextures.h"
 #include "Render/Pipeline/ShaderBuffers.h"
 #include "Render/Scene/RenderSceneItems.h"
-
-#include "Script/Executant.h"
-
-#include "sol/sol.hpp"
+#include "Script/ScriptStorage.h"
 
 namespace
 {

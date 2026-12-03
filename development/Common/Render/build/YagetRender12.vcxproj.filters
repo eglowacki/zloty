@@ -205,6 +205,9 @@
     <ClInclude Include="..\include\DX12\Render\Components\RenderComponent.h">
       <Filter>Source Files\Component Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\include\DX12\Render\Scene\RenderScenePass.h">
+      <Filter>Source Files\Scene Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\source\DX12\Render\Device.cpp">
@@ -347,6 +350,9 @@
     </ClCompile>
     <ClCompile Include="..\source\DX12\Render\Components\RenderComponent.cpp">
       <Filter>Source Files\Component Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\DX12\Render\Scene\RenderScenePass.cpp">
+      <Filter>Source Files\Scene Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

@@ -15,7 +15,7 @@
 #pragma once
 
 #include "YagetCore.h"
-#include <sol/sol.hpp>
+#include "Script/ScriptState.h"
 #include "VTS/VirtualTransportSystem.h"
 
 

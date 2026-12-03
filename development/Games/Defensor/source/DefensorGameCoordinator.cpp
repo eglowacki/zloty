@@ -41,7 +41,6 @@ defensor::game::DefensorSystemsCoordinator::DefensorSystemsCoordinator(Messaging
     : SystemsCoordinator(m, app)
 {
     //Bar(BindConstructor<comp::VelocityComponent>());
-    //"Persistance@PlayerTest"
 
     items::BindUserFunctions(*this);
     script::BindComponents<CoordinatorSet_t::FullRow, DefensorSystemsCoordinator>(mScriptState, "yaget", *this);
