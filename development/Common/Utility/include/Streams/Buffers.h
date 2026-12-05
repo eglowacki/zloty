@@ -26,10 +26,24 @@ namespace yaget::io
 {
     // .first - points to data
     // .second - size of data
-    using Buffer = std::pair<std::shared_ptr<uint8_t>, size_t>;
-    //struct Buffer : std::pair<std::shared_ptr<uint8_t>, size_t> {};
-    // This represents memory with size but it does not own, thus does not delete/cleanup
-    using BufferView = std::pair<uint8_t*, size_t>;
+    struct Buffer : std::pair<std::shared_ptr<uint8_t>, size_t>
+    {
+        Buffer() = default;
+        Buffer(uint8_t* data, size_t size)
+            : std::pair<std::shared_ptr<uint8_t>, size_t>(std::shared_ptr<uint8_t>(data), size)
+        {}
+    };
+    // This represents memory with size, but it does not own, thus does not delete/cleanup
+    struct BufferView : std::pair<uint8_t*, size_t>
+    {
+        BufferView() = default;
+        BufferView(uint8_t* data, int size)
+            : BufferView(data, static_cast<size_t>(size))
+        {}
+        BufferView(uint8_t* data, size_t size)
+            : std::pair<uint8_t*, size_t>(data, size)
+        {}
+    };
 
 
     template <typename T>
