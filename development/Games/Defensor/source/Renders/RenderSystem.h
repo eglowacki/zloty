@@ -36,11 +36,9 @@ namespace defensor::render
         void OnUpdate(comp::Id_t id, const time::GameClock& gameClock, metrics::Channel& channel, const SceneComponent* sceneComponent);
         void PreloadAssets();
 
-        void OnResetDevice(const app::WindowFrame& windowFrame, yaget::render::DeviceB::ResizeState resizeState);
-
         math3d::Interpolator<colors::Color> mColorInterpolator;
         math3d::Interpolator<float> mMatrixInterpolator;
-        yaget::render::ScriptMappings mScriptMappings;
+        yaget::script::ScriptMappings mScriptMappings;
 
         using LevelPipelineContext = std::unique_ptr<yaget::render::PipelineContext>;
         LevelPipelineContext mPipelineContext;

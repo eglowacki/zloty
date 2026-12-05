@@ -55,19 +55,6 @@ namespace yaget::render
         }
     };
 
-    // Map of asset loaders for lua.
-    // .first = AssetTypeName
-    // .second = lua function name to call, which will return a specific type with config data created in lua script
-    using AssetLoaderScriptMappings = std::map<std::string, std::string>;
-
-    struct ScriptMappings
-    {
-        sol::state* mScriptState{};
-        AssetLoaderScriptMappings mAssetLoaderScriptMappings;
-        script::ScriptStorage mScriptStorage;
-    };
-
-
 }
 
 

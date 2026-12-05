@@ -71,7 +71,7 @@ namespace
 
 
 //-------------------------------------------------------------------------------------------------
-yaget::render::PipelineContext::PipelineContext(ScriptMappings& scriptMappings, DeviceB& device, io::VirtualTransportSystem& vts, const std::string& stagePrefix, const items::Director& /*director*/, ProgressCallback progressCallback)
+yaget::render::PipelineContext::PipelineContext(script::ScriptMappings& scriptMappings, DeviceB& device, io::VirtualTransportSystem& vts, const std::string& stagePrefix, const items::Director& /*director*/, ProgressCallback progressCallback)
     : mScriptMappings{ scriptMappings }
     , mDevice{ device }
     , mResizeCallbackId{ mDevice.RegisterResizeCallback([this](auto&&... params) { OnResetDevice(params...); }) }
@@ -153,11 +153,11 @@ void yaget::render::PipelineContext::PreloadAssets(const std::string& stagePrefi
     yaget::platform::Sleep(sleepTime, time::kSecondUnit);
 
     mProgressCallback(comp::gs::InitEvent{ .mNumItems = static_cast<int32_t>(numAssetsToLoad), .mItemsProcessed = &counter, .mText = std::format("Preloading {}{} Materials...", materialTags.size(), formatedSuffix) });
-    auto materials = mRenderMaterials.GetMaterials(materialTags);
+    auto materials = mRenderMaterials.GetAssets(materialTags, &counter);
     yaget::platform::Sleep(sleepTime, time::kSecondUnit);
     for (const auto& [material, matTag] : std::views::zip(materials, materialTags))
     {
-        RebindMaterial(matTag, material);
+        RebindMaterial(matTag, *material);
         ++counter;
     }
 
@@ -185,7 +185,7 @@ void yaget::render::PipelineContext::OnResetDevice(const app::WindowFrame& windo
     if (resizeState == DeviceB::ResizeState::Reset)
     {
         mRenderTargetStorage.ResetAll(windowFrame);
-        mSceneItemsStorage.ResetAll(windowFrame);
+        mSceneItemsStorage.ResetAssets();
     }
     else if (resizeState == DeviceB::ResizeState::Set)
     {
@@ -213,7 +213,7 @@ yaget::render::commands::RenderTarget* yaget::render::PipelineContext::FindRende
 //-------------------------------------------------------------------------------------------------
 yaget::render::scene::SceneItem* yaget::render::PipelineContext::GetSceneItem(const io::Tag& tag)
 {
-    auto sceneItem = mSceneItemsStorage.GetSceneItem(tag);
+    auto sceneItem = mSceneItemsStorage.GetAsset(tag);
     return sceneItem;
 }
 

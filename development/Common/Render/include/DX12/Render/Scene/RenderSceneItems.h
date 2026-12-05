@@ -19,6 +19,7 @@
 #include "Render/Polygons/RenderShape.h"
 #include "Render/Pipeline/RenderShaders.h"
 #include "Render/Commands/RenderCommandTypes.h"
+#include "GameSystem/AssetStorage.h"
 
 namespace yaget::app
 {
@@ -99,15 +100,27 @@ namespace yaget::render::scene
         AssetTags mTags;
     };
 
+    //-------------------------------------------------------------------------------------------------
+    struct SceneItemSetup
+    {
+        std::string mMaterial;
+        yaget::Strings mGeometries;
+        yaget::Strings mTextures;
+
+        uint32_t mRenderOrder{ yaget::render::scene::SceneItem::PassOrderIndependent};
+
+        auto operator<=>(const SceneItemSetup&) const = default;
+    };
+
 
     //-------------------------------------------------------------------------------------------------
-    class SceneItemsStorage
+    class SceneItemsStorage : public io::AssetStorage<SceneItem, SceneItemSetup>
     {
     public:
         using Section = io::VirtualTransportSystem::Section;
         using Sections = io::VirtualTransportSystem::Sections;
 
-        SceneItemsStorage(ScriptMappings& scriptMappings,
+        SceneItemsStorage(script::ScriptMappings& scriptMappings,
                           RenderMaterialProperties& renderMaterials,
                           RenderSignatures& renderSignatures,
                           RenderPipelines& renderPipelines,
@@ -118,32 +131,17 @@ namespace yaget::render::scene
 
         ~SceneItemsStorage();
 
-        SceneItem* GetSceneItem(const io::Tag& tag);
-        std::vector<SceneItem*> GetSceneItems(const io::Tags& tags, comp::gs::mt::InitCounter* counter);
-
-        static void SortSceneItems(std::vector<SceneItem*>& sceneItems);
-
-        void Preload(const io::Tags& tags, comp::gs::mt::InitCounter& counter);
-        void ResetAll(const app::WindowFrame& windowFrame);
-
-        void ClearItem(const io::Tag& tag);
-
         static void PopulateMappings(io::VirtualTransportSystem::Section fileName, io::VirtualTransportSystem& vts);
         static void SaveMappings(io::VirtualTransportSystem::Section fileName, io::VirtualTransportSystem& vts);
 
     private:
-        ScriptMappings& mScriptMappings;
+        void ResolveSceneItem(const SceneItemSetup& setup, SceneItem& asset, const io::Tag& tag, const io::VirtualTransportSystem& vts) const;
+
         RenderMaterialProperties& mRenderMaterials;
         RenderSignatures& mSignatures;
         RenderPipelines& mPipelines;
         ShaderBuffers& mShaderBuffers;
         TextureResources& mTextures;
         GeometriesResources& mGeometries;
-        io::VirtualTransportSystem& mVTS;
-
-        using Items = std::map<io::Tag, SceneItem>;
-        Items mItems;
-
-        mutable std::shared_mutex mMutex;
     };
 }

@@ -52,13 +52,11 @@ namespace yaget::render
 
     public:
         using ProgressCallback = std::function<void(const comp::gs::InitEvent& event)>;
-        PipelineContext(ScriptMappings& scriptMappings, DeviceB& device, io::VirtualTransportSystem& vts, const std::string& stagePrefix, const items::Director& director, ProgressCallback progressCallback);
+        PipelineContext(script::ScriptMappings& scriptMappings, DeviceB& device, io::VirtualTransportSystem& vts, const std::string& stagePrefix, const items::Director& director, ProgressCallback progressCallback);
         ~PipelineContext();
 
         void PreloadAssets(const std::string& stagePrefix);
 
-        commands::RenderTarget* FindRenderTarget(const io::Tag& tag) const;
-        scene::SceneItem* GetSceneItem(const io::Tag& tag);
         void UpdateText(const io::Tag& tag, const ui::TextPrinters& textPrinters, commands::Type commandType);
         commands::RenderPasses& RenderPasses() { return mRenderPasses; }
 
@@ -68,11 +66,13 @@ namespace yaget::render
     private:
         using Section = io::VirtualTransportSystem::Section;
 
+        commands::RenderTarget* FindRenderTarget(const io::Tag& tag) const;
+        scene::SceneItem* GetSceneItem(const io::Tag& tag);
         void OnResetDevice(const app::WindowFrame& windowFrame, DeviceB::ResizeState resizeState);
         void RebindMaterial(const io::Tag& tag, const MaterialPropertyTags& material);
         void HotRebindItemProperties(const Guid& guid);
 
-        ScriptMappings& mScriptMappings;
+        script::ScriptMappings& mScriptMappings;
         DeviceB& mDevice;
         size_t mResizeCallbackId{};
         DependencyGraph mDependencyGraph;

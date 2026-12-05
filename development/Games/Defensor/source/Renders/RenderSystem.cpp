@@ -19,7 +19,7 @@ defensor::render::RenderSystem::RenderSystem(Messaging& messaging, Application& 
     , mColorInterpolator({ 0.4f, 0.6f, 0.9f, 1.0f }, { 0.6f, 0.9f, 0.4f, 1.0f })
     , mMatrixInterpolator(0.0f, 1.0f)
     , mScriptMappings(GetCS().ScriptState(), 
-        PopulateMap<yaget::render::AssetLoaderScriptMappings>(io::VirtualTransportSystem::Section("=Settings@AssetLoaderScriptMappings"), mApp.VTS()), 
+        PopulateMap<yaget::script::AssetLoaderScriptMappings>(io::VirtualTransportSystem::Section("=Settings@AssetLoaderScriptMappings"), mApp.VTS()), 
         { GetCS().ScriptState(), mApp.VTS() })
 {
     mAssetPreloader.AddTask([this]()

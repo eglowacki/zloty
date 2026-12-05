@@ -261,7 +261,7 @@ bool yaget::render::commands::RenderTarget::Present(const time::GameClock& gameC
 
 
 //-------------------------------------------------------------------------------------------------
-yaget::render::commands::RenderTargetStorage::RenderTargetStorage(ScriptMappings& scriptMappings, ID3D12Device* device, platform::SwapChain& swapChain, TextureResources& textureResources, io::VirtualTransportSystem& vts)
+yaget::render::commands::RenderTargetStorage::RenderTargetStorage(script::ScriptMappings& scriptMappings, ID3D12Device* device, platform::SwapChain& swapChain, TextureResources& textureResources, io::VirtualTransportSystem& vts)
     : mScriptMappings{ scriptMappings }
     , mDevice{ device }
     , mSwapChain{ swapChain }

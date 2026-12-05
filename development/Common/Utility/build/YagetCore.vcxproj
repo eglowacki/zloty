@@ -56,6 +56,7 @@
     <ClCompile Include="..\source\Debugging\DevConfiguration.cpp">
       <InlineFunctionExpansion Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Disabled</InlineFunctionExpansion>
     </ClCompile>
+    <ClCompile Include="..\source\GameSystem\AssetStorage.cpp" />
     <ClCompile Include="..\source\GameSystem\Messaging.cpp" />
     <ClCompile Include="..\source\GameSystem\tinyevents\tinyevents.cpp" />
     <ClCompile Include="..\source\IdGameCache.cpp" />
@@ -231,6 +232,7 @@
     <ClInclude Include="..\include\Debugging\DevConfiguration.h" />
     <ClInclude Include="..\include\Debugging\DevConfigurationParsers.h" />
     <ClInclude Include="..\include\Exception\Exception.h" />
+    <ClInclude Include="..\include\GameSystem\AssetStorage.h" />
     <ClInclude Include="..\include\GameSystem\Messaging.h" />
     <ClInclude Include="..\include\GameSystem\tinyevents\tinyevents.h" />
     <ClInclude Include="..\include\HashUtilities.h" />

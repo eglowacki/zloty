@@ -6,20 +6,6 @@
 namespace
 {
     //-------------------------------------------------------------------------------------------------
-    struct MaterialPropertySetup
-    {
-        std::string mVertexShader;
-        std::string mPixelShader;
-        yaget::render::AssetCacheType mBlendMode{ yaget::render::AssetCacheType::BlendModeOpaque };
-        yaget::render::AssetCacheType mDepthState{ yaget::render::AssetCacheType::DepthStateNone };
-        yaget::render::AssetCacheType mRasterizerState{ yaget::render::AssetCacheType::RasterizerStateCounterClockwise };
-        yaget::render::AssetCacheType mTopologyState{ yaget::render::AssetCacheType::TopologyStateTriangle };
-
-        auto operator<=>(const MaterialPropertySetup&) const = default;
-    };
-
-
-    //-------------------------------------------------------------------------------------------------
     void BindMaterialPropertySetup(sol::state& scriptState, const char* additionalNamespace)
     {
         using namespace yaget;
@@ -30,18 +16,18 @@ namespace
             yaget_lua_env = yaget_lua_env[additionalNamespace].get_or_create<sol::table>();
         }
 
-        yaget_lua_env.new_usertype<MaterialPropertySetup>("MaterialPropertySetup",
-            "VertexShader", &MaterialPropertySetup::mVertexShader,
-            "PixelShader", &MaterialPropertySetup::mPixelShader,
-            "BlendMode", &MaterialPropertySetup::mBlendMode,
-            "DepthState", &MaterialPropertySetup::mDepthState,
-            "RasterizerState", &MaterialPropertySetup::mRasterizerState,
-            "TopologyState", &MaterialPropertySetup::mTopologyState);
+        yaget_lua_env.new_usertype<render::MaterialPropertySetup>("MaterialPropertySetup",
+            "VertexShader", &render::MaterialPropertySetup::mVertexShader,
+            "PixelShader", &render::MaterialPropertySetup::mPixelShader,
+            "BlendMode", &render::MaterialPropertySetup::mBlendMode,
+            "DepthState", &render::MaterialPropertySetup::mDepthState,
+            "RasterizerState", &render::MaterialPropertySetup::mRasterizerState,
+            "TopologyState", &render::MaterialPropertySetup::mTopologyState);
     }
 
 
     //-------------------------------------------------------------------------------------------------
-    yaget::render::MaterialPropertyTags ResolveMaterialPropertySetup(const MaterialPropertySetup& materialPropertySetup, const yaget::io::Tag& assetTag, yaget::render::PipelineTags& pipelineTags, yaget::io::VirtualTransportSystem& vts)
+    yaget::render::MaterialPropertyTags ResolveMaterialPropertySetup(const yaget::render::MaterialPropertySetup& materialPropertySetup, const yaget::io::Tag& assetTag, yaget::render::PipelineTags& pipelineTags, const yaget::io::VirtualTransportSystem& vts)
     {
         using namespace yaget;
         using Section = io::VirtualTransportSystem::Section;
@@ -114,77 +100,26 @@ namespace
 }
 
 //-------------------------------------------------------------------------------------------------
-yaget::render::RenderMaterialProperties::RenderMaterialProperties(ScriptMappings& scriptMappings, PipelineTags& pipelineTags, io::VirtualTransportSystem& vts)
-    : mScriptMappings{ scriptMappings }
+yaget::render::RenderMaterialProperties::RenderMaterialProperties(script::ScriptMappings& scriptMappings, PipelineTags& pipelineTags, io::VirtualTransportSystem& vts)
+    : io::AssetStorage<MaterialPropertyTags, MaterialPropertySetup>(scriptMappings, "MaterialProperty", [this](const auto& setup, auto& asset, const auto& tag, auto& vts)
+    {
+        ResolveMaterial(setup, asset, tag, vts);
+    }, vts)
     , mPipelineTags{ pipelineTags }
-    , mVTS{ vts }
 {
-    BindMaterialPropertySetup(*mScriptMappings.mScriptState, "render");
+    BindMaterialPropertySetup(*scriptMappings.mScriptState, "render");
+}
+
+
+//-------------------------------------------------------------------------------------------------
+void yaget::render::RenderMaterialProperties::ResolveMaterial(const MaterialPropertySetup& setup, MaterialPropertyTags& asset, const io::Tag& tag, const io::VirtualTransportSystem& vts)
+{
+    asset = ResolveMaterialPropertySetup(setup, tag, mPipelineTags, vts);
 }
 
 
 //-------------------------------------------------------------------------------------------------
 yaget::render::RenderMaterialProperties::~RenderMaterialProperties() = default;
-
-
-//-------------------------------------------------------------------------------------------------
-yaget::render::MaterialPropertyTags yaget::render::RenderMaterialProperties::GetMaterial(const io::Tag& tag)
-{
-    auto results = GetMaterials({ tag });
-
-    return !results.empty() ? *results.begin() : MaterialPropertyTags{};
-}
-
-
-//-------------------------------------------------------------------------------------------------
-std::vector<yaget::render::MaterialPropertyTags> yaget::render::RenderMaterialProperties::GetMaterials(const io::Tags& tags)
-{
-    YAGET_ASSERT(mScriptMappings.mScriptState, "No Script State setup.");
-
-    std::vector<MaterialPropertyTags> results;
-
-    if (mScriptMappings.mScriptState)
-    {
-        const auto& loaderFunctionName = mScriptMappings.mAssetLoaderScriptMappings.at("MaterialProperty");
-
-        for (auto tag : tags)
-        {
-            {
-                mt::ReadLock locker(mMutexTags);
-                if (auto it = mMaterialTags.find(tag); it != mMaterialTags.end())
-                {
-                    results.push_back(it->second);
-                    continue;
-                }
-            }
-
-            mt::WriteLock locker(mMutexTags);
-            if (auto it = mMaterialTags.find(tag); it != mMaterialTags.end())
-            {
-                results.push_back(it->second);
-                continue;
-            }
-
-            if (auto materialPropertySetup = mScriptMappings.mScriptStorage.ExecuteFunction<MaterialPropertySetup>(tag, loaderFunctionName); materialPropertySetup != MaterialPropertySetup{})
-            {
-                MaterialPropertyTags materialTags = ResolveMaterialPropertySetup(materialPropertySetup, tag, mPipelineTags, mVTS);
-                results.push_back(materialTags);
-
-                mMaterialTags[tag] = materialTags;
-            }
-        }
-    }
-
-    return results;
-}
-
-
-//-------------------------------------------------------------------------------------------------
-void yaget::render::RenderMaterialProperties::ClearCache(const io::Tag& tag)
-{
-    mt::WriteLock locker(mMutexTags);
-    mMaterialTags.erase(tag);
-}
 
 
 //-------------------------------------------------------------------------------------------------
@@ -197,3 +132,4 @@ void yaget::render::RenderMaterialProperties::PopulateMappings(io::VirtualTransp
 void yaget::render::RenderMaterialProperties::SaveMappings(io::VirtualTransportSystem::Section /*fileName*/, io::VirtualTransportSystem& /*vts*/)
 {
 }
+

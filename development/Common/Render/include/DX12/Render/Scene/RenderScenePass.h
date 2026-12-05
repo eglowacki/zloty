@@ -16,7 +16,7 @@
 #pragma once
 
 #include "Render/RenderCore.h"
-#include "Components/GameSystem.h"
+#include "GameSystem/AssetStorage.h"
 
 
 namespace yaget::render
@@ -31,25 +31,24 @@ namespace yaget::render
     };
 
     //-------------------------------------------------------------------------------------------------
-    class ScenePassStorage
+    struct ScenePassSetup
+    {
+        std::string mName;
+        std::string mRenderTarget;
+        yaget::Strings mSceneItems; 
+        bool mColorClear = false;
+        bool mDepthStencilClear = false;
+
+        auto operator<=>(const ScenePassSetup&) const = default;
+    };
+
+
+    //-------------------------------------------------------------------------------------------------
+    class ScenePassStorage : public io::AssetStorage<ScenePass, ScenePassSetup>
     {
     public:
-        ScenePassStorage(ScriptMappings& scriptMappings, io::VirtualTransportSystem& vts);
+        ScenePassStorage(script::ScriptMappings& scriptMappings, io::VirtualTransportSystem& vts);
         ~ScenePassStorage();
-
-        ScenePass* GetScenePass(const io::Tag& tag);
-        std::vector<ScenePass*> GetScenePasses(const io::Tags& tags, comp::gs::mt::InitCounter* counter);
-
-        void Preload(const io::Tags& tags, comp::gs::mt::InitCounter& counter);
-
-    private:
-        ScriptMappings& mScriptMappings;
-        io::VirtualTransportSystem& mVTS;
-
-        using ScenePasses = std::map<io::Tag, ScenePass>;
-        ScenePasses mScenePasses;
-
-        mutable std::shared_mutex mMutex;
     };
     
 }

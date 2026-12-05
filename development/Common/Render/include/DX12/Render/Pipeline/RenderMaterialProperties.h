@@ -15,6 +15,7 @@
 
 #include "Render/RenderCore.h"
 #include "Render/Cache/CacheWatcher.h"
+#include "GameSystem/AssetStorage.h"
 
 namespace yaget
 {
@@ -26,6 +27,7 @@ namespace yaget::render
 {
     class PipelineTags;
 
+    //-------------------------------------------------------------------------------------------------
     struct MaterialPropertyTags
     {
         io::Tag mVertexShader;
@@ -35,29 +37,34 @@ namespace yaget::render
         io::Tag mShaderBuffer;
     };
 
-    class RenderMaterialProperties
+    //-------------------------------------------------------------------------------------------------
+    struct MaterialPropertySetup
+    {
+        std::string mVertexShader;
+        std::string mPixelShader;
+        AssetCacheType mBlendMode{ AssetCacheType::BlendModeOpaque };
+        AssetCacheType mDepthState{ AssetCacheType::DepthStateNone };
+        AssetCacheType mRasterizerState{ AssetCacheType::RasterizerStateCounterClockwise };
+        AssetCacheType mTopologyState{ AssetCacheType::TopologyStateTriangle };
+
+        auto operator<=>(const MaterialPropertySetup&) const = default;
+    };
+
+
+    //-------------------------------------------------------------------------------------------------
+    class RenderMaterialProperties : public io::AssetStorage<MaterialPropertyTags, MaterialPropertySetup>
     {
     public:
-        RenderMaterialProperties(ScriptMappings& scriptMappings, PipelineTags& pipelineTags, io::VirtualTransportSystem& vts);
+        RenderMaterialProperties(script::ScriptMappings& scriptMappings, PipelineTags& pipelineTags, io::VirtualTransportSystem& vts);
         ~RenderMaterialProperties();
-
-        MaterialPropertyTags GetMaterial(const io::Tag& tag);
-        std::vector<MaterialPropertyTags> GetMaterials(const io::Tags& tags);
-
-        void ClearCache(const io::Tag& tag);
 
         static void PopulateMappings(io::VirtualTransportSystem::Section fileName, io::VirtualTransportSystem& vts);
         static void SaveMappings(io::VirtualTransportSystem::Section fileName, io::VirtualTransportSystem& vts);
 
     private:
-        ScriptMappings& mScriptMappings;
+        void ResolveMaterial(const MaterialPropertySetup& setup, MaterialPropertyTags& asset, const io::Tag& tag, const io::VirtualTransportSystem& vts);
+
         PipelineTags& mPipelineTags;
-        io::VirtualTransportSystem& mVTS;
-
-        using MaterialTags = std::map<io::Tag, MaterialPropertyTags>;
-        MaterialTags mMaterialTags;
-
-        std::shared_mutex mMutexTags;
     };
 }
 
