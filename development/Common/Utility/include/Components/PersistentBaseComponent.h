@@ -40,7 +40,6 @@ namespace yaget::comp::db
             {
                 auto nextRow = std::move(make_persistent_storage_tuple<TupleIndex + 1, MaxTupleSize, Tuple>());
                 return std::tuple_cat(std::move(currentResult), std::move(nextRow));
-
             }
             else
             {
@@ -48,17 +47,20 @@ namespace yaget::comp::db
             }
         }
 
-        //------------------------------------------------------------------------------------------------------------------------------------------------------
-        template <typename T, typename Row>
-        constexpr auto& GetValue(auto& dataStorage)
-        {
-            // it's used to pass nice name of property, get the index
-            // and then use that index into Storage tuple to get actual value.
-            constexpr std::size_t index = meta::Index<T, Row>::value;
-            return std::get<index>(dataStorage);
-        }
-
     } // namespace internal
+
+
+    //------------------------------------------------------------------------------------------------------------------------------------------------------
+    // example:
+    //      const auto& section = comp::db::GetValue<comp::db_material::Section, comp::db_material::ValueTypes>(materialData);
+    template <typename T, typename Row>
+    constexpr auto& GetValue(auto& dataStorage)
+    {
+        // it's used to pass nice name of property, get the index
+        // and then use that index into Storage tuple to get actual value.
+        constexpr std::size_t index = meta::Index<T, Row>::value;
+        return std::get<index>(dataStorage);
+    }
 
     //------------------------------------------------------------------------------------------------------------------------------------------------------
     template <typename Tuple>
@@ -160,7 +162,7 @@ template <typename VT, int Cap>
 template <typename T>
 constexpr const auto& yaget::comp::db::PersistentBaseComponent<VT, Cap>::GetValue() const
 {
-    return internal::GetValue<T, Row>(mDataStorage);
+    return db::GetValue<T, Row>(mDataStorage);
 }
 
 
@@ -171,7 +173,7 @@ bool yaget::comp::db::PersistentBaseComponent<VT, Cap>::SetValue(const auto& new
 {
     bool result = false;
 
-    auto& currentValue = internal::GetValue<T, Row>(mDataStorage);
+    auto& currentValue = db::GetValue<T, Row>(mDataStorage);
     if ((result = (currentValue != newValue)))
     {
         currentValue = newValue;

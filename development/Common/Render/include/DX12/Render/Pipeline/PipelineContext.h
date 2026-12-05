@@ -73,6 +73,8 @@ namespace yaget::render
         void RebindMaterial(const io::Tag& tag, const MaterialPropertyTags& material);
         void HotRebindItemProperties(const Guid& guid);
 
+        io::Tags ExtractMaterialStageTags(const std::string& stagePrefix) const;
+
         script::ScriptMappings& mScriptMappings;
         DeviceB& mDevice;
         size_t mResizeCallbackId{};
@@ -95,6 +97,8 @@ namespace yaget::render
         scene::FramePassesStorage mFramePassStorage;
 
         io::VirtualTransportSystem& mVTS;
+        const std::string mStagePrefix;
+        const items::Director& mDirector;
         ProgressCallback mProgressCallback;
     };
 

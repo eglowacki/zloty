@@ -1,3 +1,5 @@
+#include "Components/MaterialComponent.h"
+
 #include "GameSystem/Messaging.h"
 #include "Render/Pipeline/PipelineContext.h"
 #include "Render/Platform/Adapter.h"
@@ -71,7 +73,7 @@ namespace
 
 
 //-------------------------------------------------------------------------------------------------
-yaget::render::PipelineContext::PipelineContext(script::ScriptMappings& scriptMappings, DeviceB& device, io::VirtualTransportSystem& vts, const std::string& stagePrefix, const items::Director& /*director*/, ProgressCallback progressCallback)
+yaget::render::PipelineContext::PipelineContext(script::ScriptMappings& scriptMappings, DeviceB& device, io::VirtualTransportSystem& vts, const std::string& stagePrefix, const items::Director& director, ProgressCallback progressCallback)
     : mScriptMappings{ scriptMappings }
     , mDevice{ device }
     , mResizeCallbackId{ mDevice.RegisterResizeCallback([this](auto&&... params) { OnResetDevice(params...); }) }
@@ -100,6 +102,8 @@ yaget::render::PipelineContext::PipelineContext(script::ScriptMappings& scriptMa
     , mScenePassStorage{ mScriptMappings, vts }
     , mFramePassStorage{ mScriptMappings, vts }
     , mVTS{ vts }
+    , mStagePrefix{ stagePrefix }
+    , mDirector{ director }
     , mProgressCallback{ progressCallback }
 {
 }
@@ -119,6 +123,8 @@ void yaget::render::PipelineContext::PreloadAssets(const std::string& stagePrefi
     auto& vts = mVTS;
 
     comp::gs::mt::InitCounter counter{ 0 };
+
+    auto stageTags = ExtractMaterialStageTags(mStagePrefix);
 
     auto renderTargetsTags = GetAssetTags("RenderTargets", vts, stagePrefix);
     auto vertexShaderTags = GetAssetTags("VertexShaders", vts, stagePrefix);
@@ -180,6 +186,30 @@ void yaget::render::PipelineContext::PreloadAssets(const std::string& stagePrefi
 
     //mMessaging.Dispatch(items::StageEvent{ "Main Menu", items::db_stage::BlendOp::Replace }, Messaging::DispatcherType::Logic);
     mProgressCallback(comp::gs::InitEvent{ .mNumItems = static_cast<int32_t>(numAssetsToLoad), .mItemsProcessed = nullptr, .mText = std::format("Finished{} Preloading", formatedSuffix) });
+}
+
+
+//-------------------------------------------------------------------------------------------------
+yaget::io::Tags yaget::render::PipelineContext::ExtractMaterialStageTags(const std::string& stagePrefix) const
+{
+    auto stagedItems = mDirector.GetStageItems(stagePrefix);
+    auto stageTags = stagedItems | std::views::transform([&vts = mVTS, &director = mDirector](const auto& id)
+    {
+        bool result = false;
+        if (auto materialData = director.LoadComponentState<comp::MaterialComponent>(id, &result); result)
+        {
+            const auto& section = comp::db::GetValue<comp::db_material::Section, comp::db_material::ValueTypes>(materialData);
+
+            return vts.GetTag(section);
+        }
+
+        return io::Tag{};
+    }) | std::views::filter([](const auto& tag)
+    {
+        return tag.IsValid();
+    }) | std::ranges::to<io::Tags>();
+
+    return stageTags;
 }
 
 
