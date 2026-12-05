@@ -59,6 +59,9 @@
     <Filter Include="Data Files\ScenePasses">
       <UniqueIdentifier>{3f258ba6-26b1-4ffb-8df5-84e2ccc170b9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Data Files\FramePasses">
+      <UniqueIdentifier>{f8ac019b-7a9f-4edb-b3a8-246d5a9f4c83}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="source\Main.cpp">
@@ -280,6 +283,18 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="data\ScenePasses\Background.lua">
       <Filter>Data Files\ScenePasses</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\ScenePasses\BackBuffer.lua">
+      <Filter>Data Files\ScenePasses</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\ScenePasses\Scene.lua">
+      <Filter>Data Files\ScenePasses</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\ScenePasses\Text.lua">
+      <Filter>Data Files\ScenePasses</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\FramePasses\MainMenu.lua">
+      <Filter>Data Files\FramePasses</Filter>
     </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>

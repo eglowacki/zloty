@@ -3,7 +3,7 @@
 
 namespace
 {
-    void ResolveScenePass(const yaget::render::ScenePassSetup& scenePassSetup, yaget::render::ScenePass& scenePass, yaget::io::VirtualTransportSystem& vts)
+    void ResolveScenePass(const yaget::render::scene::ScenePassSetup& scenePassSetup, yaget::render::scene::ScenePass& scenePass, const yaget::io::Tag& /*tag*/, yaget::io::VirtualTransportSystem& vts)
     {
         using namespace yaget;
 
@@ -31,27 +31,24 @@ namespace
             yaget_lua_env = yaget_lua_env[additionalNamespace].get_or_create<sol::table>();
         }
 
-        yaget_lua_env.new_usertype<render::ScenePassSetup>("ScenePassSetup",
-            "Name", &render::ScenePassSetup::mName,
-            "RenderTarget", &render::ScenePassSetup::mRenderTarget,
-            "SceneItems", &render::ScenePassSetup::mSceneItems,
-            "ColorClear", &render::ScenePassSetup::mColorClear,
-            "DepthStencilClear", &render::ScenePassSetup::mDepthStencilClear);
+        yaget_lua_env.new_usertype<render::scene::ScenePassSetup>("ScenePassSetup",
+            "Name", &render::scene::ScenePassSetup::mName,
+            "RenderTarget", &render::scene::ScenePassSetup::mRenderTarget,
+            "SceneItems", &render::scene::ScenePassSetup::mSceneItems,
+            "ColorClear", &render::scene::ScenePassSetup::mColorClear,
+            "DepthStencilClear", &render::scene::ScenePassSetup::mDepthStencilClear);
     }
 
 }
 
 
 //-------------------------------------------------------------------------------------------------
-yaget::render::ScenePassStorage::ScenePassStorage(script::ScriptMappings& scriptMappings, io::VirtualTransportSystem& vts)
-    : io::AssetStorage<ScenePass, ScenePassSetup>(scriptMappings, "ScenePass", [](const auto& setup, auto& asset, const auto& /*tag*/, auto& vts)
-    {
-        ResolveScenePass(setup, asset, vts);
-    }, vts)
+yaget::render::scene::ScenePassStorage::ScenePassStorage(script::ScriptMappings& scriptMappings, yaget::io::VirtualTransportSystem& vts)
+    : io::AssetStorage<ScenePass, ScenePassSetup>(scriptMappings, "ScenePass", ResolveScenePass, vts)
 {
     BindScenePassSetup(*scriptMappings.mScriptState, "render");
 }
 
 
 //-------------------------------------------------------------------------------------------------
-yaget::render::ScenePassStorage::~ScenePassStorage() = default;
+yaget::render::scene::ScenePassStorage::~ScenePassStorage() = default;

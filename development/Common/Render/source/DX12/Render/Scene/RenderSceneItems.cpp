@@ -11,25 +11,27 @@
 
 namespace
 {
+    //-------------------------------------------------------------------------------------------------
     yaget::render::scene::SceneItem::AssetTags ResolveSceneItemTags(const yaget::render::scene::SceneItemSetup& sceneItemSetup, const yaget::io::VirtualTransportSystem& vts)
     {
         using namespace yaget;
 
         io::VirtualTransportSystem::Section materialSection{ sceneItemSetup.mMaterial };
-        io::VirtualTransportSystem::Sections geometrySections = sceneItemSetup.mGeometries | std::views::transform([](const auto& element)
+        auto geometryTags = sceneItemSetup.mGeometries | std::views::transform([&vts](const auto& element)
         {
-            return io::VirtualTransportSystem::Section{ element };
-        }) | std::ranges::to<std::vector>();
-        io::VirtualTransportSystem::Sections textureSections = sceneItemSetup.mTextures | std::views::transform([](const auto& element)
+            return vts.GetTag(yaget::io::VirtualTransportSystem::Section{ element });
+        }) | std::ranges::to<io::Tags>();
+
+        auto textureTags = sceneItemSetup.mTextures | std::views::transform([&vts](const auto& element)
         {
-            return io::VirtualTransportSystem::Section{ element };
-        }) | std::ranges::to<std::vector>();
+            return vts.GetTag(yaget::io::VirtualTransportSystem::Section{ element });
+        }) | std::ranges::to<io::Tags>();
 
         render::scene::SceneItem::AssetTags tags =
         {
             .mMaterialTag = vts.GetTag(materialSection),
-            .mGeometriesTags = vts.GetTags(geometrySections),
-            .mTexturesTags = vts.GetTags(textureSections),
+            .mGeometriesTags = std::move(geometryTags),
+            .mTexturesTags = std::move(textureTags),
             .mRenderPassOrder = sceneItemSetup.mRenderOrder
         };
 

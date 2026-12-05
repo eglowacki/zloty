@@ -203,6 +203,15 @@
                     }
                 },
                 {
+                    "FramePasses": {
+                        "Converters": "LUA",
+                        "Filters": [ "*.lua" ],
+                        "Path": [ "$(DataFolder)/Data/FramePasses" ],
+                        "ReadOnly": true,
+                        "Recursive": true
+                    }
+                },
+                {
                     "RenderPasses": {
                         "Converters": "JSON",
                         "Filters": [ "*.json" ],

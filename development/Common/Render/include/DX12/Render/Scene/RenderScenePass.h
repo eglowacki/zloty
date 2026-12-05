@@ -1,7 +1,7 @@
 /////////////////////////////////////////////////////////////////////////
 // RenderScenePass.h
 //
-//  Copyright SwapChain.h Edgar Glowacki.
+//  Copyright 12/4/2026 Edgar Glowacki.
 //
 // NOTES:
 //      This represents oner render scene pass data,
@@ -19,7 +19,7 @@
 #include "GameSystem/AssetStorage.h"
 
 
-namespace yaget::render
+namespace yaget::render::scene
 {
     struct ScenePass
     {

@@ -99,6 +99,7 @@ namespace
 
 }
 
+
 //-------------------------------------------------------------------------------------------------
 yaget::render::RenderMaterialProperties::RenderMaterialProperties(script::ScriptMappings& scriptMappings, PipelineTags& pipelineTags, io::VirtualTransportSystem& vts)
     : io::AssetStorage<MaterialPropertyTags, MaterialPropertySetup>(scriptMappings, "MaterialProperty", [this](const auto& setup, auto& asset, const auto& tag, auto& vts)
@@ -132,4 +133,3 @@ void yaget::render::RenderMaterialProperties::PopulateMappings(io::VirtualTransp
 void yaget::render::RenderMaterialProperties::SaveMappings(io::VirtualTransportSystem::Section /*fileName*/, io::VirtualTransportSystem& /*vts*/)
 {
 }
-
