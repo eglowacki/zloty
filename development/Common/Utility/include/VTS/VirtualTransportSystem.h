@@ -85,6 +85,7 @@ namespace yaget
                 const char FilterMatchCh[3][2]{ "", "=", ">" };
 
                 Section();
+                Section(const char* source) : Section(std::string(source)) {}
                 Section(const Section& source);
                 Section(const io::Tag& tag);
                 Section& operator=(const Section& source);

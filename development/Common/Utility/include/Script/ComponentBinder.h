@@ -220,6 +220,14 @@ namespace yaget::script
 
             bool validCall = false;
 
+            //const auto& cName = comp::db::ResolveName<ComponentType>();
+            //cName;
+            //if constexpr (std::is_constructible_v<ComponentType, comp::Id_t>)
+            //{
+            //    int z = 0;
+            //    z;
+            //}
+
             if (va.size() == NumParameters)
             {
                 const auto numValidParams = ValidateParameters(va);

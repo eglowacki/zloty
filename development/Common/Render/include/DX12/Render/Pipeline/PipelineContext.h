@@ -48,6 +48,82 @@ namespace yaget::items
 namespace yaget::render
 {
     //-------------------------------------------------------------------------------------------------
+    namespace helpers
+    {
+        struct ItemToRender
+        {
+            scene::SceneItem* mItem{};
+            math3d::Matrix mWorldViewProj;
+            float mTime{};
+        };
+
+        struct FramePass
+        {
+            scene::ScenePass* mScenePass{};
+            commands::RenderTarget* mRenderTarget{};
+
+            const math3d::Color* GetColor() const
+            {
+                if (mScenePass->mColorClear && mRenderTarget)
+                {
+                    return &mRenderTarget->GetColorClear();
+                }
+                return nullptr;
+            }
+
+            const commands::DepthStencilClear* GetDepthStencil() const
+            {
+                if (mScenePass->mDepthStencilClear && mRenderTarget)
+                {
+                    return &mRenderTarget->GetDepthStencilClear();
+                }
+                return nullptr;
+            }
+
+            bool HasDesignatedItems() const
+            {
+                return !mScenePass->mSceneItems.empty();
+            }
+
+            using Result = std::tuple<DeviceB::FrameCommands, commands::CommandList*>;
+
+            Result BeginFrame(DeviceB& device, const time::GameClock& gameClock, metrics::Channel& channel) const
+            {
+                auto colorClear = GetColor();
+                auto depthClearValue = GetDepthStencil();
+                auto frameCommands = device.GetFrameCommands(*mRenderTarget, gameClock, channel);
+                auto commandList = frameCommands.BeginFrame(colorClear, depthClearValue);
+
+                return Result{ std::move(frameCommands), commandList };
+            }
+        };
+
+        using FrameScenePasses = std::vector<helpers::FramePass>;
+
+        inline comp::ComponentSet<RenderComponent*> FilterComponentsByItemPasses(const FrameScenePasses& framePasses, const auto& coordinator)
+        {
+            io::Tags passesDesignatedItems;
+            for (const auto& frame : framePasses)
+            {
+                passesDesignatedItems.append_range(frame.mScenePass->mSceneItems);
+            }
+
+            auto components = coordinator.template GetComponents<RenderComponent>();
+            auto filteredComponents = components | std::views::filter([&passesDesignatedItems](const auto& renderComponent)
+            {
+                bool result = std::ranges::none_of(passesDesignatedItems, [&renderComponent](const auto& tag)
+                {
+                    return renderComponent->mSceneItemTag == tag;
+                });
+                return result;
+            }) | std::ranges::to<comp::ComponentSet<RenderComponent*>>();
+
+            return filteredComponents;
+        }
+
+    }
+
+    //-------------------------------------------------------------------------------------------------
     class PipelineContext
     {
 
@@ -64,6 +140,8 @@ namespace yaget::render
         // this contains logic for rendering inside this class
         void Render(const auto& coordinatorSet, const time::GameClock& gameClock, metrics::Channel& channel);
 
+        void BindFramePass(const io::Tag& tag);
+
     private:
         using Section = io::VirtualTransportSystem::Section;
 
@@ -74,6 +152,7 @@ namespace yaget::render
         void HotRebindItemProperties(const Guid& guid);
 
         io::Tags ExtractMaterialStageTags(const std::string& stagePrefix) const;
+        helpers::FrameScenePasses ResolveFramePasses(scene::FramePasses* framePasses);
 
         script::ScriptMappings& mScriptMappings;
         DeviceB& mDevice;
@@ -100,25 +179,61 @@ namespace yaget::render
         const std::string mStagePrefix;
         const items::Director& mDirector;
         ProgressCallback mProgressCallback;
+
+        // keep track of which frame passes was last bind, so we do not rebind it again
+        io::Tag mBoundFramePasses;
     };
-
-
-    //-------------------------------------------------------------------------------------------------
-    namespace helpers
-    {
-        struct ItemToRender
-        {
-            yaget::render::scene::SceneItem* mItem{};
-            math3d::Matrix mWorldViewProj;
-            float mTime{};
-        };
-    }
 
 
     //-------------------------------------------------------------------------------------------------
     void PipelineContext::Render(const auto& coordinatorSet, const time::GameClock& gameClock, metrics::Channel& channel)
     {
         using RenderEntity = comp::RowPolicy<RenderComponent*>;
+
+        if (mBoundFramePasses.IsValid())
+        {
+            helpers::FrameScenePasses framePasses;
+
+            if (auto passes = mFramePassStorage.GetAsset(mBoundFramePasses))
+            {
+                framePasses = ResolveFramePasses(passes);
+            }
+
+            if (framePasses.empty())
+            {
+                mDevice.Present(gameClock, channel);
+            }
+            else
+            {
+                auto& coordinator = coordinatorSet.template GetCoordinator<RenderEntity>();
+
+                auto componentsToRender = helpers::FilterComponentsByItemPasses(framePasses, coordinator);
+                componentsToRender;
+
+                for (const auto& pass : framePasses)
+                {
+                    commands::RenderPassState currentRenderPassState;
+                    std::vector<helpers::ItemToRender> itemsToRender;
+
+                    auto [frameCommands, commandList] = pass.BeginFrame(mDevice, gameClock, channel);
+                    //auto viewMatrix = renderPass.GetViewMatrix();
+                    //auto orthoMatrix = renderPass.GetProjectionMatrix();
+
+                    if (pass.HasDesignatedItems())
+                    {
+                    }
+                    else
+                    {
+                        for (auto renderComponent : componentsToRender)
+                        {
+                            renderComponent;
+                        }
+                    }
+
+                }
+            }
+        }
+
 
         auto& renderPasses = mRenderPasses.GetPasses();
         if (renderPasses.empty())

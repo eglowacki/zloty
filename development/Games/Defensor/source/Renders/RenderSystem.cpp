@@ -84,6 +84,7 @@ void defensor::render::RenderSystem::OnUpdate(comp::Id_t id, const time::GameClo
     {
         const auto& newFrameRenderIds = sceneComponent->GetIds();
 
+        mPipelineContext->BindFramePass(sceneComponent->mRenderPassTag);
         mPipelineContext->RenderPasses().BindAsset(sceneComponent->mRenderPassTag);
 
         coordinator.ForEach<RenderEntity>(newFrameRenderIds, [sceneComponent, &vts = mApp.VTS(), this](comp::Id_t id, const auto& row)

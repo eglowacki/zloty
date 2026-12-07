@@ -128,6 +128,7 @@ namespace yaget::render
         {
             FrameCommands(DeviceB& device, const time::GameClock& gameClock, metrics::Channel& channel, commands::RenderTarget* selectedRenderTarget);
             FrameCommands(DeviceB& device);
+            FrameCommands(FrameCommands&& other) = default;
             ~FrameCommands();
 
             // This returns first CommandList.

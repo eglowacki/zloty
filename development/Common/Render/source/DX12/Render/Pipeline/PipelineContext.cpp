@@ -239,6 +239,46 @@ void yaget::render::PipelineContext::OnResetDevice(const app::WindowFrame& windo
 
 
 //-------------------------------------------------------------------------------------------------
+void yaget::render::PipelineContext::BindFramePass(const io::Tag& /*tag*/)
+{
+    auto tag = mVTS.GetTag("FramePasses@MainMenu");
+
+    if (mBoundFramePasses != tag)
+    {
+        if (auto passAsset = mFramePassStorage.GetAsset(tag))
+        {
+            auto framePasses = ResolveFramePasses(passAsset);
+            if (passAsset->mTags.size() == framePasses.size())
+            {
+                mBoundFramePasses = tag;
+            }
+        }
+    }
+}
+
+
+//-------------------------------------------------------------------------------------------------
+yaget::render::helpers::FrameScenePasses yaget::render::PipelineContext::ResolveFramePasses(scene::FramePasses* framePasses)
+{
+    auto frameScenePasses = framePasses->mTags | std::views::transform([this](const auto& tag)
+    {
+        helpers::FramePass framePass;
+        if (auto scenePass = mScenePassStorage.GetAsset(tag))
+        {
+            framePass.mScenePass = scenePass;
+            framePass.mRenderTarget = mRenderTargetStorage.FindRenderTarget(scenePass->mRenderTarget);
+        }
+        return framePass;
+    }) | std::views::filter([](const auto& element)
+    {
+        return element.mScenePass && element.mRenderTarget;
+    }) | std::ranges::to<std::vector<helpers::FramePass>>();
+
+    return frameScenePasses;
+}
+
+
+//-------------------------------------------------------------------------------------------------
 yaget::render::commands::RenderTarget* yaget::render::PipelineContext::FindRenderTarget(const io::Tag& tag) const
 {
     auto renderTarget = mRenderTargetStorage.FindRenderTarget(tag);

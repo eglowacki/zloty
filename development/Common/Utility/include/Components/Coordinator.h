@@ -78,6 +78,17 @@ namespace yaget::comp
     template<typename Tuple>
     using coordinator_allocator_combine_t = typename coordinator_allocator_combine<Tuple>::type;
 
+    struct ComponentSorter
+    {
+        template <typename T>
+        bool operator()(const T lhs, const T rhs) const
+        {
+            return lhs->Id() < rhs->Id();
+        }
+    };
+
+    template <typename T>
+    using ComponentSet = std::set<T, ComponentSorter>;
 
     // Coordinator stores map of items (keyed on item id), manages creation, storage and deletion of components.
     // It uses PoolAllocator as a storage for components.
@@ -120,6 +131,10 @@ namespace yaget::comp
         // Return a component for specific item if one exist
         template<typename T>
         T* FindComponent(comp::Id_t id) const;
+
+        // Return set of all components of type T. ComponentSet will sort all components by their id's.
+        template<typename T>
+        ComponentSet<T*> GetComponents() const;
 
         // Return full item if one exist
         FullRow FindItem(comp::Id_t id) const;
@@ -423,6 +438,24 @@ T* yaget::comp::Coordinator<P>::FindComponent(comp::Id_t id) const
 {
     auto row = FindItem(id);
     return std::get<T*>(row);
+}
+
+template <typename P>
+template <typename T>
+yaget::comp::ComponentSet<T*> yaget::comp::Coordinator<P>::GetComponents() const
+{
+    yaget::comp::ComponentSet<T*> result;
+    const auto ids = GetItemIds<comp::RowPolicy<T*>>();
+
+    for (const auto& id : ids)
+    {
+        if (auto component = FindComponent<T>(id))
+        {
+            result.insert(component);
+        }
+    }
+
+    return result;
 }
 
 template<typename P>

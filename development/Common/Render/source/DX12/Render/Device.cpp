@@ -213,7 +213,7 @@ yaget::render::DeviceB::FrameCommands::~FrameCommands()
 
 
 //-------------------------------------------------------------------------------------------------
-yaget::render::commands::CommandList *yaget::render::DeviceB::FrameCommands::BeginFrame(const math3d::Color* color,
+yaget::render::commands::CommandList* yaget::render::DeviceB::FrameCommands::BeginFrame(const math3d::Color* color,
                                                                                         const commands::DepthStencilClear* clearDepthStencil)
 {
     auto commandType = GetCommandType(mFrameType);
