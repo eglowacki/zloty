@@ -271,7 +271,7 @@ namespace yaget::render
                     auto currentFrameIndex = frameCommands.GetFrameIndex();
                     auto commandType = commandList->GetType();
 
-                    std::ranges::for_each(itemsToRender, [&currentRenderPassState, commandList, currentFrameIndex, commandType, this](const helpers::ItemToRender& item)
+                    std::ranges::for_each(itemsToRender, [&currentRenderPassState, commandList, currentFrameIndex, commandType](const helpers::ItemToRender& item)
                     {
                         item.mItem->UpdateData(currentFrameIndex, constant_shader_types::ConstantTypes::WorldViewProjection, item.mWorldViewProj, commandType);
                         item.mItem->UpdateData(currentFrameIndex, constant_shader_types::ConstantTypes::Time, item.mTime, commandType);
