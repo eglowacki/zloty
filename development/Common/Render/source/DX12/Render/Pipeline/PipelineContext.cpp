@@ -260,21 +260,40 @@ void yaget::render::PipelineContext::BindFramePass(const io::Tag& /*tag*/)
 //-------------------------------------------------------------------------------------------------
 yaget::render::helpers::FrameScenePasses yaget::render::PipelineContext::ResolveFramePasses(scene::FramePasses* framePasses)
 {
-    auto frameScenePasses = framePasses->mTags | std::views::transform([this](const auto& tag)
+    if (framePasses)
     {
-        helpers::FramePass framePass;
-        if (auto scenePass = mScenePassStorage.GetAsset(tag))
+        auto frameScenePasses = framePasses->mTags | std::views::transform([this](const auto& tag)
         {
-            framePass.mScenePass = scenePass;
-            framePass.mRenderTarget = mRenderTargetStorage.FindRenderTarget(scenePass->mRenderTarget);
-        }
-        return framePass;
-    }) | std::views::filter([](const auto& element)
-    {
-        return element.mScenePass && element.mRenderTarget;
-    }) | std::ranges::to<std::vector<helpers::FramePass>>();
+            helpers::FramePass framePass;
+            if (auto scenePass = mScenePassStorage.GetAsset(tag))
+            {
+                framePass.mScenePass = scenePass;
+                framePass.mRenderTarget = mRenderTargetStorage.FindRenderTarget(scenePass->mRenderTarget);
+            }
+            return framePass;
+        }) | std::views::filter([](const auto& element)
+        {
+            return element.mScenePass && element.mRenderTarget;
+        }) | std::ranges::to<std::vector<helpers::FramePass>>();
 
-    return frameScenePasses;
+        return frameScenePasses;
+    }
+
+    return {};
+}
+
+
+//-------------------------------------------------------------------------------------------------
+void yaget::render::PipelineContext::UpdateItemsToRender(std::vector<helpers::ItemToRender>& itemsToRender, const RenderComponent* renderComponent, const math3d::Matrix& viewMatrix,
+    const math3d::Matrix& projectionMatrix, const std::string& passName)
+{
+    auto sceneItem = GetSceneItem(renderComponent->mSceneItemTag);
+    YAGET_ASSERT(sceneItem, "Scene item not found for a tag: '%s' in Pass: '%s'.", conv::ToString(renderComponent->mSceneItemTag).c_str(), passName.c_str());
+
+    auto worldViewProj = (renderComponent->mMatrix * viewMatrix * projectionMatrix).Transpose();
+    float timeData = 1.0f;
+
+    itemsToRender.push_back({ .mItem = sceneItem, .mWorldViewProj = worldViewProj, .mTime = timeData });
 }
 
 

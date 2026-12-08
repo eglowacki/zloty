@@ -189,6 +189,7 @@
 //! \file
 #pragma once
 
+#include <algorithm>
 #include <string_view>
 #include <array>
 #include <functional>
@@ -696,6 +697,18 @@ namespace yaget::meta
     // NOTE: using ReturnType = return_type_of_t<UserFunctionWrapper>;
     template<typename Callable>
     using return_type_of_t = decltype(std::function{std::declval<Callable>()})::result_type;
+
+
+    //-------------------------------------------------------------------------------------------------
+    // Remove values in set2 from set 1 and return the result
+    template <typename T>
+    T get_difference(const T& set1, const T& set2)
+    {
+        T result{};
+        
+        std::set_difference(set1.begin(), set1.end(), set2.begin(), set2.end(), std::inserter(result, result.end()));
+        return result;
+    }
 
     //-------------------------------------------------------------------------------------------------
     // used to create array of visitor objects

@@ -90,6 +90,11 @@ namespace yaget::render
                 return !mScenePass->mDesignatedSceneItems.empty();
             }
 
+            const io::Tags& GetDesignatedItems() const
+            {
+                return mScenePass->mDesignatedSceneItems;
+            }
+
             using Result = std::tuple<DeviceB::FrameCommands, commands::CommandList*>;
 
             Result BeginFrame(DeviceB& device, const time::GameClock& gameClock, metrics::Channel& channel) const
@@ -105,7 +110,7 @@ namespace yaget::render
 
         using FrameScenePasses = std::vector<helpers::FramePass>;
 
-        inline comp::ComponentSet<RenderComponent*> FilterComponentsByItemPasses(const FrameScenePasses& framePasses, const auto& coordinator)
+        comp::ComponentSet<RenderComponent*> FilterComponentsByItemPasses(const FrameScenePasses& framePasses, const auto& components)
         {
             io::Tags passesDesignatedItems;
             for (const auto& frame : framePasses)
@@ -113,7 +118,7 @@ namespace yaget::render
                 passesDesignatedItems.append_range(frame.mScenePass->mDesignatedSceneItems);
             }
 
-            auto components = coordinator.template GetComponents<RenderComponent>();
+            //auto components = coordinator.template GetComponents<RenderComponent>();
             auto filteredComponents = components | std::views::filter([&passesDesignatedItems](const auto& renderComponent)
             {
                 bool result = std::ranges::none_of(passesDesignatedItems, [&renderComponent](const auto& tag)
@@ -158,6 +163,7 @@ namespace yaget::render
 
         io::Tags ExtractMaterialStageTags(const std::string& stagePrefix) const;
         helpers::FrameScenePasses ResolveFramePasses(scene::FramePasses* framePasses);
+        void UpdateItemsToRender(std::vector<helpers::ItemToRender>& itemsToRender, const RenderComponent* renderComponent, const math3d::Matrix& viewMatrix, const math3d::Matrix& projectionMatrix, const std::string& passName);
 
         script::ScriptMappings& mScriptMappings;
         DeviceB& mDevice;
@@ -189,6 +195,34 @@ namespace yaget::render
         io::Tag mBoundFramePasses;
     };
 
+    template <typename T>
+     T::value_type FindComponentByAsset(const io::Tag& tag, const T& container)
+    {
+        typename T::value_type result{};
+
+        auto it = std::ranges::find_if(container, [&tag](const auto& component)
+        {
+            return component->mSceneItemTag == tag;
+        });
+
+        return (it != container.end()) ? *it : result;
+    }
+
+    inline comp::ComponentSet<RenderComponent*> GetPassDesignatedRenderComponents(const helpers::FramePass& pass, const comp::ComponentSet<RenderComponent*>& designatedRenderComponents)
+    {
+        comp::ComponentSet<RenderComponent*> designatedComponents;
+
+        for (const auto& sceneItemTag : pass.GetDesignatedItems())
+        {
+            if (auto renderComponent = FindComponentByAsset(sceneItemTag, designatedRenderComponents))
+            {
+                designatedComponents.insert(renderComponent);
+            }
+        }
+
+        return designatedComponents;
+    }
+
 
     //-------------------------------------------------------------------------------------------------
     void PipelineContext::Render(const auto& coordinatorSet, const time::GameClock& gameClock, metrics::Channel& channel)
@@ -197,12 +231,7 @@ namespace yaget::render
 
         if (mBoundFramePasses.IsValid())
         {
-            helpers::FrameScenePasses framePasses;
-
-            if (auto passes = mFramePassStorage.GetAsset(mBoundFramePasses))
-            {
-                framePasses = ResolveFramePasses(passes);
-            }
+            helpers::FrameScenePasses framePasses = ResolveFramePasses(mFramePassStorage.GetAsset(mBoundFramePasses));
 
             if (framePasses.empty())
             {
@@ -212,7 +241,10 @@ namespace yaget::render
             {
                 auto& coordinator = coordinatorSet.template GetCoordinator<RenderEntity>();
 
-                auto componentsToRender = helpers::FilterComponentsByItemPasses(framePasses, coordinator);
+                auto renderComponents = coordinator.template GetComponents<RenderComponent>();
+                auto componentsToRender = helpers::FilterComponentsByItemPasses(framePasses, renderComponents);
+
+                auto designatedRenderComponents = meta::get_difference(renderComponents, componentsToRender);
 
                 for (const auto& pass : framePasses)
                 {
@@ -220,100 +252,35 @@ namespace yaget::render
                     std::vector<helpers::ItemToRender> itemsToRender;
 
                     auto [frameCommands, commandList] = pass.BeginFrame(mDevice, gameClock, channel);
-                    //auto viewMatrix = renderPass.GetViewMatrix();
+                    auto viewMatrix = math3d::Matrix::Identity;//renderPass.GetViewMatrix();
                     auto projectionMatrix = pass.GetProjectionMatrix();
-                    projectionMatrix;
 
-                    if (pass.HasDesignatedItems())
+                    auto passComponentsToRender = GetPassDesignatedRenderComponents(pass, designatedRenderComponents);
+                    comp::ComponentSet<RenderComponent*>* passRenderComponents = pass.HasDesignatedItems() ? &passComponentsToRender : &componentsToRender;
+
+                    for (auto renderComponent : *passRenderComponents)
                     {
+                        UpdateItemsToRender(itemsToRender, renderComponent, viewMatrix, projectionMatrix, pass.mScenePass->mName);
                     }
-                    else
+
+                    std::ranges::sort(itemsToRender, [](const helpers::ItemToRender& item1, const helpers::ItemToRender& item2)
                     {
-                        for (auto renderComponent : componentsToRender)
-                        {
-                            renderComponent;
-                        }
-                    }
+                        return item1.mItem->GetRenderOrder() < item2.mItem->GetRenderOrder();
+                    });
+
+                    auto currentFrameIndex = frameCommands.GetFrameIndex();
+                    auto commandType = commandList->GetType();
+
+                    std::ranges::for_each(itemsToRender, [&currentRenderPassState, commandList, currentFrameIndex, commandType, this](const helpers::ItemToRender& item)
+                    {
+                        item.mItem->UpdateData(currentFrameIndex, constant_shader_types::ConstantTypes::WorldViewProjection, item.mWorldViewProj, commandType);
+                        item.mItem->UpdateData(currentFrameIndex, constant_shader_types::ConstantTypes::Time, item.mTime, commandType);
+                        item.mItem->Render(currentFrameIndex, commandList, currentRenderPassState);
+                    });
 
                     frameCommands.EndFrame();
                 }
             }
         }
-
-
-#if 0
-        auto& renderPasses = mRenderPasses.GetPasses();
-        if (renderPasses.empty())
-        {
-            mDevice.Present(gameClock, channel);
-        }
-        else
-        {
-            auto& coordinator = coordinatorSet.template GetCoordinator<RenderEntity>();
-
-            for (const auto& renderPass : renderPasses)
-            {
-                std::vector<helpers::ItemToRender> itemsToRender;
-                commands::RenderPassState currentRenderPassState;
-
-                auto renderTarget = FindRenderTarget(renderPass.mRenderTargetTag);
-                auto colorClear = renderPass.GetColorClear(renderTarget);
-                auto depthClearValue = renderPass.GetDepthStencilClear(renderTarget);
-
-                auto frameCommands = mDevice.GetFrameCommands(*renderTarget, gameClock, channel);
-                auto commandList = frameCommands.BeginFrame(colorClear, depthClearValue);
-                auto viewMatrix = renderPass.GetViewMatrix();
-                auto orthoMatrix = renderPass.GetProjectionMatrix();
-
-                if (renderPass.mSceneItemTags.empty())
-                {
-                    coordinator.template ForEach<RenderEntity>([&itemsToRender, &viewMatrix, &orthoMatrix, &renderPass, this](comp::Id_t /*id*/, const auto& row)
-                    {
-                        auto renderComponent = std::get<RenderComponent*>(row);
-                        if (RenderPasses().RenderThisPass(renderComponent->mSceneItemTag, renderPass))
-                        {
-                            auto sceneItem = GetSceneItem(renderComponent->mSceneItemTag);
-
-                            auto worldViewProj = (renderComponent->mMatrix * viewMatrix * orthoMatrix).Transpose();
-                            float timeData = 1.0f;
-
-                            itemsToRender.push_back({ .mItem = sceneItem, .mWorldViewProj = worldViewProj, .mTime = timeData });
-                        }
-
-                        return true;
-                    });
-                }
-                else
-                {
-                    for (const auto& sceneItemTag : renderPass.mSceneItemTags)
-                    {
-                        auto sceneItem = GetSceneItem(sceneItemTag);
-
-                        auto worldViewProj = (viewMatrix * orthoMatrix).Transpose();
-                        float timeData = 1.0f;
-
-                        itemsToRender.push_back({ .mItem = sceneItem, .mWorldViewProj = worldViewProj, .mTime = timeData });
-                    }
-                }
-
-                std::ranges::sort(itemsToRender, [](const helpers::ItemToRender& item1, const helpers::ItemToRender& item2)
-                {
-                    return item1.mItem->GetRenderOrder() < item2.mItem->GetRenderOrder();
-                });
-
-                auto currentFrameIndex = frameCommands.GetFrameIndex();
-                auto commandType = commandList->GetType();
-
-                std::ranges::for_each(itemsToRender, [&currentRenderPassState, commandList, currentFrameIndex, commandType, this](const helpers::ItemToRender& item)
-                {
-                    item.mItem->UpdateData(currentFrameIndex, constant_shader_types::ConstantTypes::WorldViewProjection, item.mWorldViewProj, commandType);
-                    item.mItem->UpdateData(currentFrameIndex, constant_shader_types::ConstantTypes::Time, item.mTime, commandType);
-                    item.mItem->Render(currentFrameIndex, commandList, currentRenderPassState);
-                });
-
-                frameCommands.EndFrame();
-            }
-        }
-#endif
     }
 }
