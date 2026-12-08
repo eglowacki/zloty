@@ -239,11 +239,6 @@ namespace yaget::io
 
         static MessagingBuffer* Allocate(size_t bufferSize)
         {
-            //auto lower_it = mPayloadBufferPool.lower_bound(bufferSize);
-
-            //auto next_root = static_cast<int>(std::floor(std::sqrt(bufferSize)) + 1);
-            //next_root;
-
             auto it = std::ranges::find_if(mPayloadBufferPool, [bufferSize](const auto& buffer)
             {
                 return buffer && size_data(buffer->mBuffer) >= bufferSize;

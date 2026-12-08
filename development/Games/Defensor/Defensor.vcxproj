@@ -455,6 +455,7 @@
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)Data\FramePasses</DestinationFolders>
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)Data\FramePasses</DestinationFolders>
     </CopyFileToFolders>
+    <None Include="data\Cameras\MainMenuCamera.lua" />
     <None Include="Defensor.deployment" />
   </ItemGroup>
   <ItemGroup>

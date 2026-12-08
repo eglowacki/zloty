@@ -3,7 +3,7 @@ function GetScenePass()
 
     scenePass.Name = 'BackBuffer'
     scenePass.RenderTarget = 'RenderTargets@SwapChain'
-    scenePass.SceneItems = { 'SceneItems@FinalRender' }
+    scenePass.DesignatedSceneItems = { 'SceneItems@FinalRender' }
 
     return scenePass
 end

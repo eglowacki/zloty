@@ -62,6 +62,9 @@
     <Filter Include="Data Files\FramePasses">
       <UniqueIdentifier>{f8ac019b-7a9f-4edb-b3a8-246d5a9f4c83}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Data Files\Cameras">
+      <UniqueIdentifier>{eed1a2ec-c67d-40e6-a2a1-0b7ad20152ad}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="source\Main.cpp">
@@ -137,6 +140,9 @@
   <ItemGroup>
     <None Include="Defensor.deployment">
       <Filter>Data Files</Filter>
+    </None>
+    <None Include="data\Cameras\MainMenuCamera.lua">
+      <Filter>Data Files\Cameras</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>

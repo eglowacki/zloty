@@ -80,9 +80,14 @@ namespace yaget::render
                 return nullptr;
             }
 
+            const math3d::Matrix& GetProjectionMatrix() const
+            {
+                return mScenePass->mProjectionMatrix;
+            }
+
             bool HasDesignatedItems() const
             {
-                return !mScenePass->mSceneItems.empty();
+                return !mScenePass->mDesignatedSceneItems.empty();
             }
 
             using Result = std::tuple<DeviceB::FrameCommands, commands::CommandList*>;
@@ -105,7 +110,7 @@ namespace yaget::render
             io::Tags passesDesignatedItems;
             for (const auto& frame : framePasses)
             {
-                passesDesignatedItems.append_range(frame.mScenePass->mSceneItems);
+                passesDesignatedItems.append_range(frame.mScenePass->mDesignatedSceneItems);
             }
 
             auto components = coordinator.template GetComponents<RenderComponent>();
@@ -208,7 +213,6 @@ namespace yaget::render
                 auto& coordinator = coordinatorSet.template GetCoordinator<RenderEntity>();
 
                 auto componentsToRender = helpers::FilterComponentsByItemPasses(framePasses, coordinator);
-                componentsToRender;
 
                 for (const auto& pass : framePasses)
                 {
@@ -217,7 +221,8 @@ namespace yaget::render
 
                     auto [frameCommands, commandList] = pass.BeginFrame(mDevice, gameClock, channel);
                     //auto viewMatrix = renderPass.GetViewMatrix();
-                    //auto orthoMatrix = renderPass.GetProjectionMatrix();
+                    auto projectionMatrix = pass.GetProjectionMatrix();
+                    projectionMatrix;
 
                     if (pass.HasDesignatedItems())
                     {
@@ -230,11 +235,13 @@ namespace yaget::render
                         }
                     }
 
+                    frameCommands.EndFrame();
                 }
             }
         }
 
 
+#if 0
         auto& renderPasses = mRenderPasses.GetPasses();
         if (renderPasses.empty())
         {
@@ -307,5 +314,6 @@ namespace yaget::render
                 frameCommands.EndFrame();
             }
         }
+#endif
     }
 }

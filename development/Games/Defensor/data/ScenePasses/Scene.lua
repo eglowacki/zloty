@@ -3,6 +3,18 @@ function GetScenePass()
 
     scenePass.Name = 'Scene'
     scenePass.RenderTarget = 'RenderTargets@Scene'
-    
+
+    local projectionValues =
+    {
+        Left = 0.0,
+        Right = 1.0,
+        Bottom = 0.0,
+        Top = 1.0,
+        Near = 0.0,
+        Far = 1.0
+    }
+
+    scenePass:SetProjection(yaget.render.ProjectionType.OrthographicOffCenter, projectionValues)
+
     return scenePass
 end

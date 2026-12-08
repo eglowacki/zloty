@@ -28,6 +28,7 @@
     <ClCompile Include="..\source\Application\FileUtilities.cpp" />
     <ClCompile Include="..\source\Application\Splash.cpp" />
     <ClCompile Include="..\source\Application\WindowApplication.cpp" />
+    <ClCompile Include="..\source\Components\CameraComponent.cpp" />
     <ClCompile Include="..\source\Components\Collectors.cpp" />
     <ClCompile Include="..\source\Components\CollisionShape.cpp" />
     <ClCompile Include="..\source\Components\Component.cpp" />
@@ -201,6 +202,7 @@
     <ClInclude Include="..\include\App\Splash.h" />
     <ClInclude Include="..\include\App\WindowApplication.h" />
     <ClInclude Include="..\include\App\WindowFrame.h" />
+    <ClInclude Include="..\include\Components\CameraComponent.h" />
     <ClInclude Include="..\include\Components\Collectors.h" />
     <ClInclude Include="..\include\Components\CollisionShape.h" />
     <ClInclude Include="..\include\Components\Component.h" />

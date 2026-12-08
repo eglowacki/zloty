@@ -17,6 +17,7 @@
 #pragma once
 
 #include "Components/BulletComponent.h"
+#include "Components/CameraComponent.h"
 #include "Components/ComponentTypes.h"
 #include "Components/InputComponent.h"
 #include "Components/LocationComponent.h"
@@ -60,7 +61,8 @@ namespace defensor::game
         comp::BulletComponent*,
         comp::TextComponent*,
         comp::MenuScreenComponent*,
-        comp::RenderPassComponent*
+        comp::RenderPassComponent*,
+        comp::CameraComponent*
     >;
 
     using GlobalCoordinator = comp::Coordinator<GlobalEntity>;

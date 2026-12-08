@@ -407,7 +407,7 @@ yaget::render::commands::RenderTarget* yaget::render::commands::RenderTargetStor
             renderTarget = GetRenderTarget(tag, renderTargetSetup, nullptr, nullptr);
             break;
         case TargetType::FromSwapChain:
-            renderTarget = CreateRenderTargetFrom(tag, mSwapChain);
+            renderTarget = CreateRenderTargetFrom(tag, renderTargetSetup, mSwapChain);
             break;
         case TargetType::AliasSwapChain:
             AliasRenderTarget(tag, mSwapChain);
@@ -441,7 +441,7 @@ yaget::render::commands::RenderTarget* yaget::render::commands::RenderTargetStor
 
 
 //-------------------------------------------------------------------------------------------------
-yaget::render::commands::RenderTarget* yaget::render::commands::RenderTargetStorage::CreateRenderTargetFrom(const io::Tag& tag, const platform::SwapChain& swapChain)
+yaget::render::commands::RenderTarget* yaget::render::commands::RenderTargetStorage::CreateRenderTargetFrom(const io::Tag& tag, const RenderTargetSetup& renderTargetSetup, const platform::SwapChain& swapChain)
 {
     // this can be used to extract actual buffer size (window size)
     auto chainDesc = swapChain.GetDescription();
@@ -449,9 +449,13 @@ yaget::render::commands::RenderTarget* yaget::render::commands::RenderTargetStor
     auto depthStencilDescriptorHeap = swapChain.GetDSVDescriptorHeap();
     auto depthStencilResource = swapChain.GetCurrentDepthStencil();
 
-    RenderTargetSetup renderTargetSetup{ TargetType::FromSwapChain, chainDesc.Width, chainDesc.Height };
-    renderTargetSetup.mRenderFormat = chainDesc.Format;
-    renderTargetSetup.mDepthStencilFormat = depthStencilDesc.Format;
+    RenderTargetSetup adjustedRenderTargetSetup{ TargetType::FromSwapChain };
+    adjustedRenderTargetSetup.mSizeX = renderTargetSetup.mSizeX == 0 ? chainDesc.Width : renderTargetSetup.mSizeX;
+    adjustedRenderTargetSetup.mSizeY = renderTargetSetup.mSizeY == 0 ? chainDesc.Height : renderTargetSetup.mSizeY;
+    adjustedRenderTargetSetup.mRenderFormat = renderTargetSetup.mRenderFormat == DXGI_FORMAT_UNKNOWN ? chainDesc.Format : renderTargetSetup.mRenderFormat;
+    adjustedRenderTargetSetup.mDepthStencilFormat = renderTargetSetup.mDepthStencilFormat == DXGI_FORMAT_UNKNOWN ? depthStencilDesc.Format : renderTargetSetup.mDepthStencilFormat;
+    adjustedRenderTargetSetup.mColorClear = renderTargetSetup.mColorClear;
+    adjustedRenderTargetSetup.mDepthStencilClear = renderTargetSetup.mDepthStencilClear;
 
-    return GetRenderTarget(tag, renderTargetSetup, depthStencilDescriptorHeap, depthStencilResource);
+    return GetRenderTarget(tag, adjustedRenderTargetSetup, depthStencilDescriptorHeap, depthStencilResource);
 }

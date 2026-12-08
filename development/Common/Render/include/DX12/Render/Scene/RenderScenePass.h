@@ -21,13 +21,16 @@
 
 namespace yaget::render::scene
 {
+    enum class ProjectionType { None, Orthographic, OrthographicOffCenter, PerspectiveFOV, Perspective, PerspectiveOffCenter };
+
     struct ScenePass
     {
         std::string mName;
         io::Tag mRenderTarget;
-        io::Tags mSceneItems; 
+        io::Tags mDesignatedSceneItems; 
         bool mColorClear = false;
         bool mDepthStencilClear = false;
+        math3d::Matrix mProjectionMatrix = math3d::Matrix::Identity;
     };
 
     //-------------------------------------------------------------------------------------------------
@@ -35,9 +38,12 @@ namespace yaget::render::scene
     {
         std::string mName;
         std::string mRenderTarget;
-        yaget::Strings mSceneItems; 
+        yaget::Strings mDesignatedSceneItems; 
         bool mColorClear = false;
         bool mDepthStencilClear = false;
+        math3d::Matrix mProjectionMatrix = math3d::Matrix::Identity;
+
+        void SetProjection(ProjectionType type, sol::variadic_args va, sol::this_state s);
 
         auto operator<=>(const ScenePassSetup&) const = default;
     };

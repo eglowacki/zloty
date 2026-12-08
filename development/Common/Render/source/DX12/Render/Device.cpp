@@ -183,8 +183,26 @@ yaget::render::DeviceB::FrameCommands::FrameCommands(DeviceB& device)
 
 
 //-------------------------------------------------------------------------------------------------
+yaget::render::DeviceB::FrameCommands::FrameCommands(FrameCommands&& other) noexcept
+    : mDevice{ std::exchange(other.mDevice, nullptr) }
+    , mFrameIndex{ std::exchange(other.mFrameIndex, 0) }
+    , mGameClock{ std::exchange(other.mGameClock, nullptr) }
+    , mChannel{ std::exchange(other.mChannel, nullptr) }
+    , mCommandsToRender{ std::exchange(other.mCommandsToRender, {}) }
+    , mFrameType{ std::exchange(other.mFrameType, FrameType::NoOp) }
+    , mSelectedRenderTarget{ std::exchange(other.mSelectedRenderTarget, nullptr) }
+{
+}
+
+
+//-------------------------------------------------------------------------------------------------
 yaget::render::DeviceB::FrameCommands::~FrameCommands()
 {
+    if (mFrameType == FrameType::NoOp)
+    {
+        return;
+    }
+
     bool framePresented = false;
     if (mFrameType == FrameType::Render)
     {

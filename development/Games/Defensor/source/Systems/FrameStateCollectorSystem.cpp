@@ -6,6 +6,18 @@
 namespace
 {
     //-------------------------------------------------------------------------------------------------
+    template <typename K>
+    void ResolveAssetTag(auto assetComponent, const yaget::io::VirtualTransportSystem& vts)
+    {
+        using namespace yaget;
+
+        if (!assetComponent->mAssetTag.IsValid())
+        {
+            assetComponent->mAssetTag = vts.GetTag(assetComponent->template GetValue<K>());
+        }
+    }
+
+    //-------------------------------------------------------------------------------------------------
     template <typename CS, typename... Comps>
     void ProcessComponents(auto& app, auto& currentFrameState, CS& coordinatorSet, auto callback)
     {
@@ -27,11 +39,13 @@ namespace
             {
                 if constexpr (meta::element_type_in_tuple_v<comp::MaterialComponent, typename RowPolicy::Row>)
                 {
-                    auto materialComponent = std::get<comp::MaterialComponent*>(row);
-                    if (!materialComponent->mAssetTag.IsValid())
-                    {
-                        materialComponent->mAssetTag = app.VTS().GetTag(materialComponent->template GetValue<comp::db_material::Section>());
-                    }
+                    auto assetComponent = std::get<comp::MaterialComponent*>(row);
+                    ResolveAssetTag<comp::db_material::Section>(assetComponent, app.VTS());
+                }
+                else if constexpr (meta::element_type_in_tuple_v<comp::RenderPassComponent, typename RowPolicy::Row>)
+                {
+                    auto assetComponent = std::get<comp::RenderPassComponent*>(row);
+                    ResolveAssetTag<comp::db_render_pass::Section>(assetComponent, app.VTS());
                 }
 
                 defensor::render::EntityState entityState = callback(itemId, row);
@@ -52,11 +66,15 @@ namespace
         math3d::GetMatrixAsFloats(matrix, entityState.mMatrix);
     }
 
+    template<typename T>
+    concept AssetGuid = requires(T x) { T::mAssetTag; };
+
     //-------------------------------------------------------------------------------------------------
-    void ExtractGuid(const yaget::comp::MaterialComponent* materialComponent, defensor::render::EntityState& entityState)
+    template <AssetGuid T>   
+    void ExtractGuid(const T* assetComponent, defensor::render::EntityState& entityState)
     {
         constexpr auto guidSize = sizeof(yaget::Guid::DataBuffer);
-        memcpy(entityState.mAssetGuid, materialComponent->mAssetTag.mGuid.bytes().data(), guidSize);
+        memcpy(entityState.mAssetGuid, assetComponent->mAssetTag.mGuid.bytes().data(), guidSize);
     }
 
 }
@@ -102,12 +120,12 @@ void defensor::game::FrameStateCollectorSystem::OnUpdate(comp::Id_t id, const ti
         });
 
         //----------------------------------------------------------------------------------------------------------------------------------
-        ProcessComponents<CoordinatorSet, comp::RenderPassComponent, comp::MaterialComponent>(mApp, currentFrameState, GetCS(), [&currentFrameState, &app = mApp](comp::Id_t itemId, const auto& row)
+        ProcessComponents<CoordinatorSet, comp::RenderPassComponent>(mApp, currentFrameState, GetCS(), [&currentFrameState, &app = mApp](comp::Id_t itemId, const auto& row)
         {
-            auto& [renderPassComponent, materialComponent] = row;
+            auto& [renderPassComponent] = row;
             
             render::EntityState entityState{ .mId = comp::StripQualifiers(itemId), .mAssetType = render::EntityState::AssetType::RenderPass };
-            ExtractGuid(materialComponent, entityState);
+            ExtractGuid(renderPassComponent, entityState);
 
             return entityState;
         });

@@ -126,15 +126,15 @@ namespace yaget::render::commands
         void Preload(const io::Tags& tags, comp::gs::mt::InitCounter& counter);
         void ResetAll(const app::WindowFrame& windowFrame);
 
-        //-------------------------------------------------------------------------------------------------
-        // Return new RenderTarget based on swapChain size and format
-        RenderTarget* CreateRenderTargetFrom(const io::Tag& tag, const platform::SwapChain& swapChain);
-
         static void PopulateMappings(io::VirtualTransportSystem::Section fileName, io::VirtualTransportSystem& vts);
         static void SaveMappings(io::VirtualTransportSystem::Section fileName, io::VirtualTransportSystem& vts);
 
     private:
         RenderTarget* SetupRenderTarget(const io::Tag& tag, const RenderTargetSetup& renderTargetSetup);
+
+        //-------------------------------------------------------------------------------------------------
+        // Return new RenderTarget based on swapChain size and format
+        RenderTarget* CreateRenderTargetFrom(const io::Tag& tag, const RenderTargetSetup& renderTargetSetup, const platform::SwapChain& swapChain);
 
         // create (or return existing) render target based on passed parameters
         RenderTarget* GetRenderTarget(const io::Tag& tag, const RenderTargetSetup& renderTargetSetup, ID3D12DescriptorHeap* depthStencilDescriptorHeap, ID3D12Resource* depthStencilResource);

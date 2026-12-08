@@ -3,7 +3,7 @@ function GetScenePass()
 
     scenePass.Name = 'Background'
     scenePass.RenderTarget = 'RenderTargets@Scene'
-    scenePass.SceneItems = { 'SceneItems@SpaceBackground' }
+    scenePass.DesignatedSceneItems = { 'SceneItems@SpaceBackground' }
     scenePass.ColorClear = true
     scenePass.DepthStencilClear = true
 

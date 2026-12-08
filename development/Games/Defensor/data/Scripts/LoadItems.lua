@@ -6,11 +6,11 @@ yaget.MaterialComponent(itemId, 'SceneItems@SpaceBackground')
 yaget.LocationComponent3(itemId, yaget.Vector3.Zero, yaget.Quaternion.Identity, yaget.Vector3.One)
 yaget.AddStageItems('Main Menu', { itemId })
 
-
 itemId = yaget.NewItemId()
 yaget.NameComponent(itemId, 'Render Pass')
 yaget.MaterialComponent(itemId, 'RenderPasses@GameScene')
-yaget.RenderPassComponent(itemId)
+yaget.RenderPassComponent(itemId, 'RenderPasses@GameScene')
+yaget.CameraComponent(itemId, 'Main Menu')
 yaget.AddStageItems('Main Menu', { itemId })
 
 -- these two items are used in specic frame passes
@@ -21,13 +21,11 @@ yaget.LocationComponent3(itemId, yaget.Vector3.Zero, yaget.Quaternion.Identity, 
 yaget.AddStageItems('Main Menu', { itemId })
 
 
-
 local itemId = yaget.NewItemId()
 yaget.NameComponent(itemId, 'MediumFont')
 yaget.MaterialComponent(itemId, 'SceneItems@MediumFont')
 yaget.LocationComponent3(itemId, yaget.Vector3.Zero, yaget.Quaternion.Identity, yaget.Vector3.One)
 yaget.AddStageItems('Main Menu', { itemId })
-
 
 
 yaget.ActivateStage('Main Menu', yaget.StageBlendOp.Replace)
