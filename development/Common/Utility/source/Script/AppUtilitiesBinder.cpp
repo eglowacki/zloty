@@ -12,6 +12,11 @@ void yaget::script::BindAppUtilities(sol::state& luaState, const std::string& lu
         return;
     }
 
+    luaState.set_function("print", [](const std::string& message)
+    {
+        YLOG_INFO("LUAS", "%s", message.c_str());
+    });
+
     auto yaget_lua_env = luaState[luaNamespace].get_or_create<sol::table>();
 
     yaget_lua_env.set_function("NewItemId", [&app]()

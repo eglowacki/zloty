@@ -22,7 +22,9 @@ void yaget::script::BindMath(sol::state& luaState, const std::string& luaNamespa
         "x", &math3d::Vector2::x,
         "y", &math3d::Vector2::y,
         "Zero", sol::var(std::cref(math3d::Vector2::Zero)),
-        "One", sol::var(std::cref(math3d::Vector2::One)));
+        "One", sol::var(std::cref(math3d::Vector2::One)),
+        "UnitX", sol::var(std::cref(math3d::Vector2::UnitX)),
+        "UnitY", sol::var(std::cref(math3d::Vector2::UnitY)));
 
     yaget_lua_env.new_usertype<math3d::Vector3>("Vector3",
         // 3 constructors
@@ -33,7 +35,10 @@ void yaget::script::BindMath(sol::state& luaState, const std::string& luaNamespa
         "y", &math3d::Vector3::y,
         "z", &math3d::Vector3::z,
         "Zero", sol::var(std::cref(math3d::Vector3::Zero)),
-        "One", sol::var(std::cref(math3d::Vector3::One)));
+        "One", sol::var(std::cref(math3d::Vector3::One)),
+        "UnitX", sol::var(std::cref(math3d::Vector3::UnitX)),
+        "UnitY", sol::var(std::cref(math3d::Vector3::UnitY)),
+        "UnitZ", sol::var(std::cref(math3d::Vector3::UnitZ)));
 
     yaget_lua_env.new_usertype<math3d::Vector4>("Vector4",
         // 3 constructors
@@ -45,7 +50,11 @@ void yaget::script::BindMath(sol::state& luaState, const std::string& luaNamespa
         "z", &math3d::Vector4::z,
         "w", &math3d::Vector4::w,
         "Zero", sol::var(std::cref(math3d::Vector4::Zero)),
-        "One", sol::var(std::cref(math3d::Vector4::One)));
+        "One", sol::var(std::cref(math3d::Vector4::One)),
+        "UnitX", sol::var(std::cref(math3d::Vector4::UnitX)),
+        "UnitY", sol::var(std::cref(math3d::Vector4::UnitY)),
+        "UnitZ", sol::var(std::cref(math3d::Vector4::UnitZ)),
+        "UnitW", sol::var(std::cref(math3d::Vector4::UnitW)));
 
     yaget_lua_env.new_usertype<math3d::Quaternion>("Quaternion",
         // 2 constructors
