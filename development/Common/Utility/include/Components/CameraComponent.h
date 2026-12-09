@@ -14,7 +14,7 @@
 //! \file
 #pragma once
 
-#include "Components/PersistentObserverComponent.h"
+#include "Components/PersistentBaseComponent.h"
 
 
 namespace yaget::comp
@@ -23,15 +23,18 @@ namespace yaget::comp
     namespace db_camera
     {
         struct Name { using Types = std::string; };
+        struct Position { using Types = math3d::Vector3; };
+        struct Target { using Types = math3d::Vector3; };
+        struct Up { using Types = math3d::Vector3; };
 
-        using ValueTypes = std::tuple<Name>;
+        using ValueTypes = std::tuple<Name, Position, Target, Up>;
     }
 
-    class CameraComponent : public db::PersistentObserverComponent<db_camera::ValueTypes>
+    class CameraComponent : public db::PersistentBaseComponent<db_camera::ValueTypes>
     {
     public:
-        CameraComponent(Id_t id, const db_camera::Name::Types& name)
-            : PersistentObserverComponent(id, std::tie(name))
+        CameraComponent(Id_t id, const db_camera::Name::Types& name, const db_camera::Position::Types& position, const db_camera::Target::Types& target, const db_camera::Up::Types& up)
+            : PersistentBaseComponent(id, std::tie(name, position, target, up))
         {}
     };
 

@@ -332,14 +332,37 @@ namespace yaget::script
             const auto& expectedParamNames = print_tuple_types<ComponentParameters>();
             const auto& providedParamNames = print_lua_arg_types(va);
             const auto& providedParamValues = print_lua_arg_values(va);
+            auto paramTypeNames = print_tuple_types<typename comp::db::RowDescription_t<ComponentType>::Row>();
+            if constexpr (std::is_same_v<std::tuple_element_t<0, ComponentParameters>, comp::Id_t>)
+            {
+                const char* idType = paramTypeNames.empty() ? "Id_t" : "Id_t, ";
+                paramTypeNames = idType + paramTypeNames;
+            }
 
-            YLOG_ERROR("LUA", "Invalid arguments for %s.\n\tExpected %d parameters: '%s'.\n\tProvided %d parameters: '%s' (%s)",
+            Strings componentCtorParameters;
+            auto paramNames = conv::Split(expectedParamNames, ",", true);
+            auto typeNames = conv::Split(paramTypeNames, ",", true);
+            for (const auto& [paramName, typeName] : std::views::zip(paramNames, typeNames))
+            {
+                componentCtorParameters.push_back(std::format("{} {}", paramName, typeName));
+            }
+            auto expectedCtorParameters = conv::Combine(componentCtorParameters, ", ");
+
+            Strings providedParameters;
+            auto paramNamesProvided = conv::Split(providedParamNames, ",", true);
+            auto typeNamesProvided = conv::Split(providedParamValues, ",", true);
+            for (const auto& [paramName, typeName] : std::views::zip(paramNamesProvided, typeNamesProvided))
+            {
+                providedParameters.push_back(std::format("{} {}", paramName, typeName));
+            }
+            auto providedCtorParameters = conv::Combine(providedParameters, ", ");
+
+            YLOG_ERROR("LUA", "Invalid arguments for %s.\n\tExpected %d parameters: '%s'.\n\tProvided %d parameters: '%s'",
                 comp::db::ResolveName<ComponentType>().c_str(),
                 NumParameters,
-                expectedParamNames.c_str(),
+                expectedCtorParameters.c_str(),
                 va.size(),
-                providedParamNames.c_str(),
-                providedParamValues.c_str());
+                providedCtorParameters.c_str());
         }
 
         size_t ValidateParameters(const sol::variadic_args& va) const
