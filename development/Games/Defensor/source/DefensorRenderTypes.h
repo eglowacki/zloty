@@ -30,7 +30,8 @@ namespace defensor::render
         {
             Default,
             Text,
-            RenderPass
+            RenderPass,
+            Camera
         };
 
         enum class ValidFields : uint8_t
@@ -40,11 +41,13 @@ namespace defensor::render
             AssetGuid   = 1 << 1,
         };
 
-        comp::Id_t mId;
+        comp::Id_t mId = comp::INVALID_ID;
         AssetType mAssetType = AssetType::Default;
-        float mMatrix[16];
-        unsigned char mAssetGuid[16];
+        float mMatrix[16] = {};
+        unsigned char mAssetGuid[16] = {};
     };  
+
+    using EntityStates = std::vector<EntityState>;
 
     // NOTE(edgar): This is just a placeholder to show that we can serialize data from game thread into buffer 
     // and then consume it in render thread. We will need to fill this in with actual data and logic to serialize/deserialize

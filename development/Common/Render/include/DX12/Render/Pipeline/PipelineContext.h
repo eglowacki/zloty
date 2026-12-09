@@ -152,6 +152,12 @@ namespace yaget::render
 
         void BindFramePass(const io::Tag& tag);
 
+        // represents a stack of cameras.
+        // key - name of camera
+        // value - matrix of a camera
+        using CameraMatrices = std::map<std::string, math3d::Matrix>;
+        void BindCameras(const CameraMatrices& cameraMatrices);
+
     private:
         using Section = io::VirtualTransportSystem::Section;
 
@@ -193,6 +199,7 @@ namespace yaget::render
 
         // keep track of which frame passes was last bind, so we do not rebind it again
         io::Tag mBoundFramePasses;
+        CameraMatrices mCameraMatrices;
     };
 
     template <typename T>
@@ -252,7 +259,13 @@ namespace yaget::render
                     std::vector<helpers::ItemToRender> itemsToRender;
 
                     auto [frameCommands, commandList] = pass.BeginFrame(mDevice, gameClock, channel);
-                    auto viewMatrix = math3d::Matrix::Identity;//renderPass.GetViewMatrix();
+
+                    auto viewMatrix = math3d::Matrix::Identity;
+                    if (auto cameraIt = mCameraMatrices.find(pass.mScenePass->mName); cameraIt != mCameraMatrices.end())
+                    {
+                        viewMatrix = cameraIt->second;
+                    }
+
                     auto projectionMatrix = pass.GetProjectionMatrix();
 
                     auto passComponentsToRender = GetPassDesignatedRenderComponents(pass, designatedRenderComponents);

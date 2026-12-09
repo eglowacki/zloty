@@ -144,6 +144,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\source\STLHelper.cpp" />
+    <ClCompile Include="..\source\Streams\Buffers.cpp" />
     <ClCompile Include="..\source\Streams\Guid.cpp" />
     <ClCompile Include="..\source\Streams\Populators.cpp" />
     <ClCompile Include="..\source\Streams\Watcher.cpp" />

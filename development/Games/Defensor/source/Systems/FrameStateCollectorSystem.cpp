@@ -60,12 +60,18 @@ namespace
     }
 
     //-------------------------------------------------------------------------------------------------
-    void ExtractMatrix(const yaget::comp::LocationComponent3* locationComponent, defensor::render::EntityState& entityState)
+    template<typename T>
+    concept AssetMatrix = requires(T x) { x.Matrix(); };
+
+    //-------------------------------------------------------------------------------------------------
+    template <AssetMatrix T>   
+    void ExtractMatrix(const T* assetComponent, defensor::render::EntityState& entityState)
     {
-        const auto matrix = locationComponent->Matrix();
+        const auto matrix = assetComponent->Matrix();
         math3d::GetMatrixAsFloats(matrix, entityState.mMatrix);
     }
 
+    //-------------------------------------------------------------------------------------------------
     template<typename T>
     concept AssetGuid = requires(T x) { T::mAssetTag; };
 
@@ -115,6 +121,17 @@ void defensor::game::FrameStateCollectorSystem::OnUpdate(comp::Id_t id, const ti
             
             render::EntityState entityState{ .mId = comp::StripQualifiers(itemId), .mAssetType = render::EntityState::AssetType::Text };
             ExtractMatrix(locationComponent, entityState);
+
+            return entityState;
+        });
+
+        //----------------------------------------------------------------------------------------------------------------------------------
+        ProcessComponents<CoordinatorSet, comp::CameraComponent>(mApp, currentFrameState, GetCS(), [&currentFrameState, &app = mApp](comp::Id_t itemId, const auto& row)
+        {
+            auto& [cameraComponent] = row;
+            
+            render::EntityState entityState{ .mId = comp::StripQualifiers(itemId), .mAssetType = render::EntityState::AssetType::Camera };
+            ExtractMatrix(cameraComponent, entityState);
 
             return entityState;
         });

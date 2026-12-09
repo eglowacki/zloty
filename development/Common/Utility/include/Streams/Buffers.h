@@ -185,6 +185,8 @@ namespace yaget::io
         {
         }
 
+        ~MessagingBuffer();
+
 
         bool operator<(const MessagingBuffer& other) const
         {
@@ -287,7 +289,7 @@ namespace yaget::io
         using PayloadBuffer = std::unique_ptr<MessagingBuffer>;
         // we can not use size of Buffer as a key, since that could be changed by the client code at any time.
         //static std::set<PayloadBuffer> mPayloadBuffersStorage;
-        static inline std::array<PayloadBuffer, 100> mPayloadBufferPool;
+        static std::array<PayloadBuffer, 100> mPayloadBufferPool;
     };
 
     struct Tag

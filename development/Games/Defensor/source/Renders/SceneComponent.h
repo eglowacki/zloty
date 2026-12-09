@@ -30,7 +30,8 @@ namespace defensor::render
         comp::ItemIds GetIds() const;
 
         io::Tag mRenderPassTag;
-        std::vector<render::EntityState> mEntities;
+        EntityStates mEntities;
+        EntityStates mCameras;
     };
 
 }

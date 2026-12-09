@@ -15,11 +15,13 @@ void defensor::render::FrameStateGatherSystem::OnUpdate(comp::Id_t id, const tim
 {
     if (id == comp::GLOBAL_ID_MARKER)
     {
+        //EntityState blankState;
+        //math3d::GetMatrixAsFloats(math3d::Matrix::Identity, blankState.mMatrix);
+        sceneComponent->mCameras = {};
+
         if (auto payload = mMessaging.ConsumePayload())
         {
             auto& vts = mApp.VTS();
-            //auto renderPassTag = vts.GetTag(io::VirtualTransportSystem::Section("RenderPasses@GameScene"));
-            //sceneComponent->mRenderPassTag = renderPassTag;
 
             auto entityState = io::cast_data<EntityState>(payload->mBuffer);
             for (auto i = 0; i < payload->mNumEntities; ++i)
@@ -40,7 +42,11 @@ void defensor::render::FrameStateGatherSystem::OnUpdate(comp::Id_t id, const tim
                         sceneComponent->mRenderPassTag = renderPassTag;
                         break;
                     }
+                    case EntityState::AssetType::Camera:
+                        sceneComponent->mCameras.push_back(*entityState);
+                        break;
                     default:
+                        YAGET_ASSERT(false, "Need to implement Entity handling for type: '%s'.", conv::ToString(entityState->mAssetType).c_str());
                         break;
                 }
 

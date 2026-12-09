@@ -407,6 +407,9 @@
     <ClCompile Include="..\source\Components\CameraComponent.cpp">
       <Filter>Component Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\source\Streams\Buffers.cpp">
+      <Filter>Stream Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\include\LoggerCpp\Channel.h">

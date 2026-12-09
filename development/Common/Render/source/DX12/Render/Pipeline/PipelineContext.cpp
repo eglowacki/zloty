@@ -258,6 +258,13 @@ void yaget::render::PipelineContext::BindFramePass(const io::Tag& /*tag*/)
 
 
 //-------------------------------------------------------------------------------------------------
+void yaget::render::PipelineContext::BindCameras(const CameraMatrices& cameraMatrices)
+{
+    mCameraMatrices = cameraMatrices;
+}
+
+
+//-------------------------------------------------------------------------------------------------
 yaget::render::helpers::FrameScenePasses yaget::render::PipelineContext::ResolveFramePasses(scene::FramePasses* framePasses)
 {
     if (framePasses)

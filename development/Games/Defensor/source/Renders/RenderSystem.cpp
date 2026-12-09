@@ -85,6 +85,17 @@ void defensor::render::RenderSystem::OnUpdate(comp::Id_t id, const time::GameClo
         const auto& newFrameRenderIds = sceneComponent->GetIds();
 
         mPipelineContext->BindFramePass(sceneComponent->mRenderPassTag);
+
+        PipelineContext::CameraMatrices cameraMatrices;
+        if (!sceneComponent->mCameras.empty())
+        {
+            auto entity = &sceneComponent->mCameras.front();
+            math3d::Matrix cameraMatrix{ math3d::Matrix(entity->mMatrix) };
+
+            cameraMatrices.insert({ "Scene", cameraMatrix });
+            mPipelineContext->BindCameras(cameraMatrices);
+        }
+
         mPipelineContext->RenderPasses().BindAsset(sceneComponent->mRenderPassTag);
 
         coordinator.ForEach<RenderEntity>(newFrameRenderIds, [sceneComponent, &vts = mApp.VTS(), this](comp::Id_t id, const auto& row)
