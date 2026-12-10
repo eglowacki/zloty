@@ -133,6 +133,8 @@ void defensor::game::FrameStateCollectorSystem::OnUpdate(comp::Id_t id, const ti
             render::EntityState entityState{ .mId = comp::StripQualifiers(itemId), .mAssetType = render::EntityState::AssetType::Camera };
             ExtractMatrix(cameraComponent, entityState);
 
+            entityState.CopyName(cameraComponent->template GetValue<yaget::comp::db_camera::Name>());
+
             return entityState;
         });
 

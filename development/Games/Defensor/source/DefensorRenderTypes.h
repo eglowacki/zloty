@@ -26,7 +26,7 @@ namespace defensor::render
     // from game thread and consumed by render thread
     struct EntityState
     {
-        enum class AssetType
+        enum class AssetType : uint8_t
         {
             Default,
             Text,
@@ -39,12 +39,26 @@ namespace defensor::render
             None        = 0,
             Matrix      = 1 << 0,
             AssetGuid   = 1 << 1,
+            Name        = 1 << 2
         };
+
+        void CopyName(const char* name)
+        {
+            [[maybe_unused]]auto result = strncpy_s(mName, sizeof(mName), name, _TRUNCATE);
+            YLOG_CERROR("COMP", result == 0, "Failed to copy name into EntityState. Error code is: '%d'", result);
+        }
+
+        void CopyName(const std::string& name)
+        {
+            CopyName(name.c_str());
+        }
+
 
         comp::Id_t mId = comp::INVALID_ID;
         AssetType mAssetType = AssetType::Default;
         float mMatrix[16] = {};
         unsigned char mAssetGuid[16] = {};
+        char mName[32] = {};
     };  
 
     using EntityStates = std::vector<EntityState>;

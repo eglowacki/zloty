@@ -92,7 +92,7 @@ void defensor::render::RenderSystem::OnUpdate(comp::Id_t id, const time::GameClo
             auto entity = &sceneComponent->mCameras.front();
             math3d::Matrix cameraMatrix{ math3d::Matrix(entity->mMatrix) };
 
-            cameraMatrices.insert({ "Scene", cameraMatrix });
+            cameraMatrices.insert({ entity->mName, cameraMatrix });
             mPipelineContext->BindCameras(cameraMatrices);
         }
 

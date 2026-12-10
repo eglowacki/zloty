@@ -304,6 +304,23 @@ void yaget::render::PipelineContext::UpdateItemsToRender(std::vector<helpers::It
 
 
 //-------------------------------------------------------------------------------------------------
+math3d::Matrix yaget::render::PipelineContext::GetViewMatrix(const std::string& passName) const
+{
+    auto viewMatrix = math3d::Matrix::Identity;
+    if (auto cameraIt = mCameraMatrices.find(passName); cameraIt != mCameraMatrices.end())
+    {
+        viewMatrix = cameraIt->second;
+    }
+    else if (auto cameraIt = mCameraMatrices.find("*"); cameraIt != mCameraMatrices.end())
+    {
+        viewMatrix = cameraIt->second;
+    }
+
+    return viewMatrix;
+}
+
+
+//-------------------------------------------------------------------------------------------------
 yaget::render::commands::RenderTarget* yaget::render::PipelineContext::FindRenderTarget(const io::Tag& tag) const
 {
     auto renderTarget = mRenderTargetStorage.FindRenderTarget(tag);

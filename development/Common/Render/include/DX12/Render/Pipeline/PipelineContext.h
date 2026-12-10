@@ -170,6 +170,7 @@ namespace yaget::render
         io::Tags ExtractMaterialStageTags(const std::string& stagePrefix) const;
         helpers::FrameScenePasses ResolveFramePasses(scene::FramePasses* framePasses);
         void UpdateItemsToRender(std::vector<helpers::ItemToRender>& itemsToRender, const RenderComponent* renderComponent, const math3d::Matrix& viewMatrix, const math3d::Matrix& projectionMatrix, const std::string& passName);
+        math3d::Matrix GetViewMatrix(const std::string& passName) const;
 
         script::ScriptMappings& mScriptMappings;
         DeviceB& mDevice;
@@ -259,12 +260,7 @@ namespace yaget::render
 
                     auto [frameCommands, commandList] = pass.BeginFrame(mDevice, gameClock, channel);
 
-                    auto viewMatrix = math3d::Matrix::Identity;
-                    if (auto cameraIt = mCameraMatrices.find(pass.mScenePass->mName); cameraIt != mCameraMatrices.end())
-                    {
-                        viewMatrix = cameraIt->second;
-                    }
-
+                    auto viewMatrix = GetViewMatrix(pass.mScenePass->mName);
                     auto projectionMatrix = pass.GetProjectionMatrix();
 
                     auto passComponentsToRender = GetPassDesignatedRenderComponents(pass, designatedRenderComponents);
