@@ -96,8 +96,6 @@ void defensor::render::RenderSystem::OnUpdate(comp::Id_t id, const time::GameClo
             mPipelineContext->BindCameras(cameraMatrices);
         }
 
-        mPipelineContext->RenderPasses().BindAsset(sceneComponent->mRenderPassTag);
-
         coordinator.ForEach<RenderEntity>(newFrameRenderIds, [sceneComponent, &vts = mApp.VTS(), this](comp::Id_t id, const auto& row)
         {
             if (auto data = sceneComponent->FindState(id))

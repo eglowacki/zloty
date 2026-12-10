@@ -190,9 +190,6 @@
     <ClInclude Include="..\include\DX12\Render\Scene\RenderSceneItems.h">
       <Filter>Source Files\Scene Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\DX12\Render\Commands\RenderPasses.h">
-      <Filter>Source Files\Commands Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\include\DX12\Render\Pipeline\PipelineTags.h">
       <Filter>Source Files\Pipeline Files</Filter>
     </ClInclude>
@@ -338,9 +335,6 @@
     </ClCompile>
     <ClCompile Include="..\source\DX12\Render\Scene\RenderSceneItems.cpp">
       <Filter>Source Files\Scene Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\source\DX12\Render\Commands\RenderPasses.cpp">
-      <Filter>Source Files\Commands Files</Filter>
     </ClCompile>
     <ClCompile Include="..\source\DX12\Render\Pipeline\PipelineTags.cpp">
       <Filter>Source Files\Pipeline Files</Filter>

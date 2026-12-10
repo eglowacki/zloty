@@ -98,7 +98,6 @@ yaget::render::PipelineContext::PipelineContext(script::ScriptMappings& scriptMa
                          mGeometryResources,
                          vts, GetSection("SceneItems", stagePrefix) }
     , mFontStorage{ mRenderGeometries, mGeometryResources, mSceneItemsStorage, vts }
-    , mRenderPasses{ vts, mDevice.GetWindowFrame() }
     , mScenePassStorage{ mScriptMappings, vts }
     , mFramePassStorage{ mScriptMappings, vts }
     , mVTS{ vts }

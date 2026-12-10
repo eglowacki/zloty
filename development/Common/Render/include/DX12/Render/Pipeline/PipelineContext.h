@@ -21,7 +21,6 @@
 
 
 #include "Parsers/DependencyGraph.h"
-#include "Render/Commands/RenderPasses.h"
 #include "Render/Commands/RenderTarget.h"
 #include "Render/Pipeline/PipelineTags.h"
 #include "Render/Pipeline/RenderGeometries.h"
@@ -50,6 +49,7 @@ namespace yaget::render
     //-------------------------------------------------------------------------------------------------
     namespace helpers
     {
+        //-------------------------------------------------------------------------------------------------
         struct ItemToRender
         {
             scene::SceneItem* mItem{};
@@ -57,6 +57,7 @@ namespace yaget::render
             float mTime{};
         };
 
+        //-------------------------------------------------------------------------------------------------
         struct FramePass
         {
             scene::ScenePass* mScenePass{};
@@ -110,6 +111,7 @@ namespace yaget::render
 
         using FrameScenePasses = std::vector<helpers::FramePass>;
 
+        //-------------------------------------------------------------------------------------------------
         comp::ComponentSet<RenderComponent*> FilterComponentsByItemPasses(const FrameScenePasses& framePasses, const auto& components)
         {
             io::Tags passesDesignatedItems;
@@ -136,7 +138,6 @@ namespace yaget::render
     //-------------------------------------------------------------------------------------------------
     class PipelineContext
     {
-
     public:
         using ProgressCallback = std::function<void(const comp::gs::InitEvent& event)>;
         PipelineContext(script::ScriptMappings& scriptMappings, DeviceB& device, io::VirtualTransportSystem& vts, const std::string& stagePrefix, const items::Director& director, ProgressCallback progressCallback);
@@ -145,7 +146,6 @@ namespace yaget::render
         void PreloadAssets(const std::string& stagePrefix);
 
         void UpdateText(const io::Tag& tag, const ui::TextPrinters& textPrinters, commands::Type commandType);
-        commands::RenderPasses& RenderPasses() { return mRenderPasses; }
 
         // this contains logic for rendering inside this class
         void Render(const auto& coordinatorSet, const time::GameClock& gameClock, metrics::Channel& channel);
@@ -188,7 +188,6 @@ namespace yaget::render
         commands::RenderTargetStorage mRenderTargetStorage;
         scene::SceneItemsStorage mSceneItemsStorage;
         ui::FontStorage mFontStorage;
-        commands::RenderPasses mRenderPasses;
         scene::ScenePassStorage mScenePassStorage;
         scene::FramePassesStorage mFramePassStorage;
 
