@@ -184,6 +184,14 @@
 
     //}, parameters);
 
+    //
+    // ---->> looping and iterating over range:
+    //  for (auto&& [index, element]: std::views"::enumerate(container))
+    //  {
+    //      print("index: {}, element: {}", index, element);
+    //  }
+    //
+    //
 //
 //////////////////////////////////////////////////////////////////////
 //! \file
