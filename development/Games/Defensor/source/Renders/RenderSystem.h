@@ -30,6 +30,20 @@ namespace defensor::render
         RenderSystem(Messaging& messaging, Application& app, RenderCoordinatorSet& coordinatorSet);
 
     private:
+        struct FrameRateCalculator
+        {
+            FrameRateCalculator(const io::Tag& fontTag);
+
+            void Tick(const time::GameClock& gameClock, int resX, int resY, yaget::render::PipelineContext* pipelineContext);
+
+            io::Tag mFontTag;
+
+            float mFpsAlpha = 0.5f;
+            float mFramesThisSecond = 1;
+            float mAverageFps = 1.0f;
+            float mCurrentCalcTime = 0.0f;
+        };
+
         using AssetCacheType = yaget::render::AssetCacheType;
         using Section = io::VirtualTransportSystem::Section;
 
@@ -42,6 +56,7 @@ namespace defensor::render
 
         using LevelPipelineContext = std::unique_ptr<yaget::render::PipelineContext>;
         LevelPipelineContext mPipelineContext;
+        std::mutex mPipelineContextMutex;
 
         io::Tag mSwapChainRenderTargetTag{ .mName = "SwapChainRenderTarget", .mGuid = NewGuid() };
         io::Tag mSceneRenderTargetTag{ .mName = "SceneRenderTarget", .mGuid = NewGuid() };
@@ -50,10 +65,7 @@ namespace defensor::render
 
         yaget::render::commands::RenderPassState mCurrentRenderPassState;
 
-        // frame rate calculations
-        float mFramesThisSecond = 1;
-        float mAverageFps = 1.0f;
-        float mCurrentCalcTime = 0.0f;
+        FrameRateCalculator mFrameRateCalculator;
     };
 
 }

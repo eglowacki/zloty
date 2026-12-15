@@ -21,11 +21,46 @@ defensor::render::RenderSystem::RenderSystem(Messaging& messaging, Application& 
     , mScriptMappings(GetCS().ScriptState(), 
         PopulateMap<yaget::script::AssetLoaderScriptMappings>(io::VirtualTransportSystem::Section("=Settings@AssetLoaderScriptMappings"), mApp.VTS()), 
         { GetCS().ScriptState(), mApp.VTS() })
+    , mFrameRateCalculator(mApp.VTS().GetTag(Section{ "SceneItems@MediumFont" }))
 {
     mAssetPreloader.AddTask([this]()
     {
         PreloadAssets();
     });
+}
+
+
+//-------------------------------------------------------------------------------------------------
+defensor::render::RenderSystem::FrameRateCalculator::FrameRateCalculator(const io::Tag& fontTag)
+    : mFontTag{ fontTag }
+{
+}
+
+
+//-------------------------------------------------------------------------------------------------
+void defensor::render::RenderSystem::FrameRateCalculator::Tick(const time::GameClock& gameClock, int resX, int resY, yaget::render::PipelineContext* pipelineContext)
+{
+    mFramesThisSecond++;
+    mCurrentCalcTime += gameClock.GetDeltaTimeSecond();
+    if (mCurrentCalcTime > 1.0f)
+    {
+        mAverageFps = mFpsAlpha * mAverageFps + (1.0f - mFpsAlpha) * mFramesThisSecond;
+        auto framePerSecond = std::format("FPS: {} ", static_cast<uint32_t>(mAverageFps));
+        auto milliPerFrame = std::format("Ms: {:.4f} ", 1000.0f / mAverageFps);
+        auto resolution = std::format("{}x{} ", resX, resY);
+
+        yaget::render::ui::TextPrinters textPrinters
+        {
+            { .mText = framePerSecond, .mX = 10, .mY = 10, .mSize = 2.0f, .mColor = math3d::Color{ colors::Red } },
+            { .mText = milliPerFrame, .mColor = math3d::Color{ colors::Yellow } },
+            { .mText = resolution, .mColor = math3d::Color{ colors::White } }
+        };
+
+        pipelineContext->UpdateText(mFontTag, textPrinters, yaget::render::commands::Type::Direct);
+
+        mCurrentCalcTime -= 1.0f;
+        mFramesThisSecond = 0;
+    }
 }
 
 
@@ -39,6 +74,8 @@ defensor::render::RenderSystem::RenderSystem(Messaging& messaging, Application& 
 //-------------------------------------------------------------------------------------------------
 void defensor::render::RenderSystem::OnUpdate(comp::Id_t id, const time::GameClock& gameClock, metrics::Channel& channel, const SceneComponent* sceneComponent)
 {
+    std::lock_guard locker(mPipelineContextMutex);
+
     YAGET_ASSERT(mPipelineContext, "Pipeline context is not initialized");
 
     using namespace yaget::render;
@@ -48,33 +85,9 @@ void defensor::render::RenderSystem::OnUpdate(comp::Id_t id, const time::GameClo
     if (id == comp::END_ID_MARKER)
     {
         memory::StartRecordAllocations();
-        auto fontTag = mApp.VTS().GetTag(Section{ "SceneItems@MediumFont" });
 
-        constexpr float FpsAlpha = 0.5f;
-        // let's show frame rate here, using stb library for generating text
-        mFramesThisSecond++;
-        mCurrentCalcTime += gameClock.GetDeltaTimeSecond();
-        if (mCurrentCalcTime > 1.0f)
-        {
-            auto [resX, resY] = mApp.GetSurface().GetSize<int>();
-
-            mAverageFps = FpsAlpha * mAverageFps + (1.0f - FpsAlpha) * mFramesThisSecond;
-            auto framePerSecond = std::format("FPS: {} ", static_cast<uint32_t>(mAverageFps));
-            auto milliPerFrame = std::format("Ms: {:.4f} ", 1000.0f / mAverageFps);
-            auto resolution = std::format("{}x{} ", resX, resY);
-
-            ui::TextPrinters textPrinters
-            {
-                { .mText = framePerSecond, .mX = 10, .mY = 10, .mSize = 2.0f, .mColor = math3d::Color{ colors::Red } },
-                { .mText = milliPerFrame, .mColor = math3d::Color{ colors::Yellow } },
-                { .mText = resolution, .mColor = math3d::Color{ colors::White } }
-            };
-
-            mPipelineContext->UpdateText(fontTag, textPrinters, commands::Type::Direct);
-
-            mCurrentCalcTime -= 1.0f;
-            mFramesThisSecond = 0;
-        }
+        auto [resX, resY] = mApp.GetSurface().GetSize<int>();
+        mFrameRateCalculator.Tick(gameClock, resX, resY, mPipelineContext.get());
 
         mPipelineContext->Render(GetCS(), gameClock, channel);
 
@@ -82,31 +95,37 @@ void defensor::render::RenderSystem::OnUpdate(comp::Id_t id, const time::GameClo
     }
     else
     {
-        const auto& newFrameRenderIds = sceneComponent->GetIds();
+        const auto& newFrameRenderIds = sceneComponent->GetRenderableIds();
 
         mPipelineContext->BindFramePass(sceneComponent->mRenderPassTag);
 
-        PipelineContext::CameraMatrices cameraMatrices;
         if (!sceneComponent->mCameras.empty())
         {
-            auto entity = &sceneComponent->mCameras.front();
-            math3d::Matrix cameraMatrix{ math3d::Matrix(entity->mMatrix) };
+            PipelineContext::CameraMatrices cameraMatrices;
 
-            cameraMatrices.insert({ entity->mName, cameraMatrix });
+            for (const auto& cameraState : sceneComponent->mCameras)
+            {
+                math3d::Matrix cameraMatrix{ math3d::Matrix(cameraState.mMatrix) };
+                cameraMatrices.insert({ cameraState.mName, cameraMatrix });
+            }
+
             mPipelineContext->BindCameras(cameraMatrices);
         }
 
         coordinator.ForEach<RenderEntity>(newFrameRenderIds, [sceneComponent, &vts = mApp.VTS(), this](comp::Id_t id, const auto& row)
         {
-            if (auto data = sceneComponent->FindState(id))
+            if (auto renderableState = sceneComponent->FindState<items::RenderableState>(id); renderableState->mAssetType == items::AssetType::Default)
             {
                 auto renderComponent = std::get<RenderComponent*>(row);
-                renderComponent->UpdateMatrix(math3d::Matrix(data->mMatrix));
-
-                if (renderComponent->mSceneItemTag.mGuid != Guid(data->mAssetGuid))
+                renderComponent->UpdateMatrix(math3d::Matrix(renderableState->mMatrix));
+                if (renderComponent->mSceneItemTag.mGuid != Guid(renderableState->mAssetGuid))
                 {
-                    renderComponent->mSceneItemTag = vts.FindTag(Guid(data->mAssetGuid));
+                    renderComponent->mSceneItemTag = vts.FindTag(Guid(renderableState->mAssetGuid));
                 }
+            }
+            else
+            {
+                YAGET_ASSERT(false, "Can not find renderableState for id: '%d'", id);
             }
 
             return true;
@@ -120,6 +139,8 @@ void defensor::render::RenderSystem::PreloadAssets()
 {
     //mPipelineContext.PreloadAssets("Boot");
     //mMessaging.Dispatch(items::StageEvent{ "Asset Load", items::db_stage::BlendOp::Replace }, Messaging::DispatcherType::Logic);
+
+    std::lock_guard locker(mPipelineContextMutex);
 
     mPipelineContext = nullptr;
 

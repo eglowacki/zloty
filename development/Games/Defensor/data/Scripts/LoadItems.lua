@@ -8,7 +8,7 @@ yaget.AddStageItems('Main Menu', { itemId })
 
 itemId = yaget.NewItemId()
 yaget.NameComponent(itemId, 'Render Pass')
-yaget.RenderPassComponent(itemId, 'RenderPasses@GameScene')
+yaget.RenderPassComponent(itemId, 'FramePasses@MainMenu')
 yaget.CameraComponent(itemId, 'Scene', yaget.Vector3.new(0, 0, 0), yaget.Vector3.new(0, 0, -1), yaget.Vector3.UnitY)
 yaget.AddStageItems('Main Menu', { itemId })
 

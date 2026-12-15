@@ -76,7 +76,21 @@ namespace yaget::io
 
 
     template <typename T>
-    constexpr T* cast_data_to_ptr(Buffer buffer)
+    constexpr T* cast_data(uint8_t* buffer)
+    {
+        return reinterpret_cast<T*>(buffer);
+    }
+
+
+    template <typename T>
+    constexpr const T* cast_data(const uint8_t* buffer)
+    {
+        return reinterpret_cast<const T*>(buffer);
+    }
+
+
+    template <typename T>
+    constexpr T* cast_data_to_ptr(const Buffer& buffer)
     {
         return (T*)*io::cast_data<ptrdiff_t>(buffer);
     }
@@ -153,8 +167,7 @@ namespace yaget::io
     template< typename T>
     Buffer CreateBuffer(const T& dataStruct) { return CreateBuffer(reinterpret_cast<const uint8_t*>(&dataStruct), sizeof(T)); }
     inline Buffer CreateBuffer(const char* data, size_t size) { return CreateBuffer(reinterpret_cast<const uint8_t*>(data), size); }
-    inline Buffer 
-    CreateBuffer(const std::string& message)
+    inline Buffer CreateBuffer(const std::string& message)
     {
         auto buffer = CreateBuffer(reinterpret_cast<const uint8_t*>(message.c_str()), message.size());
         return buffer;
@@ -193,6 +206,55 @@ namespace yaget::io
             return size_data(mBuffer) < size_data(other.mBuffer);
         };
 
+        template <typename T>
+        T* GetPtr(size_t offset)
+        {
+            uint8_t* bufferData = cast_data<uint8_t>(mBuffer);
+            bufferData += offset;
+
+            auto result = cast_data_to_ptr<T>(bufferData);
+            return result;
+        }
+
+        template <typename T>
+        const T* GetPtr() const
+        {
+            return GetPtr<T>(mReadOffset);
+        }
+
+        template <typename T>
+        T* GetPtr()
+        {
+            return GetPtr<T>(mReadOffset);
+        }
+
+        template <typename T>
+        const T* GetPtr(size_t offset) const
+        {
+            uint8_t* bufferData = cast_data<uint8_t>(mBuffer);
+            bufferData += offset;
+
+            auto result = cast_data<T>(bufferData);
+            return result;
+        }
+
+        template <typename T>
+        T* GetNextState()
+        {
+            auto result = GetPtr<T>(mReadOffset);
+            mReadOffset += sizeof(T);
+
+            return result;
+        }
+
+        template <typename T>
+        const T* GetNextState() const
+        {
+            auto result = GetPtr<T>(mReadOffset);
+            mReadOffset += sizeof(T);
+
+            return result;
+        }
 
         void AssureWriteSize(size_t additionalSize)
         {
@@ -238,6 +300,12 @@ namespace yaget::io
             mBuffer.second = mWriteOffset;
         }
 
+        void Clear()
+        {
+            mNumEntities = 0;
+            mWriteOffset = 0;
+            mReadOffset = 0;
+        }
 
         static MessagingBuffer* Allocate(size_t bufferSize)
         {
@@ -268,8 +336,7 @@ namespace yaget::io
             if (freeSpot != mPayloadBufferPool.end())
             {
                 *freeSpot = std::unique_ptr<MessagingBuffer>(messagingBuffer);
-                freeSpot->get()->mWriteOffset = 0;
-                freeSpot->get()->mNumEntities = 0;
+                freeSpot->get()->Clear();
             }
 
             std::ranges::sort(mPayloadBufferPool, [](const auto& lhs, const auto& rhs)
@@ -281,6 +348,7 @@ namespace yaget::io
 
         Buffer mBuffer;
         size_t mWriteOffset = 0;
+        mutable size_t mReadOffset = 0;
         // Increment for every entity during frame. Allows us to allocate memory 
         // based on how many entities there were processed during frame
         size_t mNumEntities = 0;

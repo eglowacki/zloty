@@ -211,7 +211,7 @@ yaget::render::AssetCache::AssetCache(io::VirtualTransportSystem& vts, Section f
 
                 mCacheIndex = LoadDataCollection<decltype(mCacheIndex)>(dataPointer, offset);
                 bool cacheValid = ValidateCacheIndex(mCacheIndex, cacheFileTimeStamp, cacheFilePath, mVTS);
-                mCacheStatus = cacheValid ? mCacheStatus : ored(mCacheStatus, CacheStatus::Holes);
+                mCacheStatus = cacheValid ? mCacheStatus : meta::ored(mCacheStatus, CacheStatus::Holes);
 
                 mCache = io::MessagingBuffer(io::size_data(cache.mBuffer) - offset);
                 mCache.mWriteOffset = io::size_data(mCache.mBuffer);
@@ -308,7 +308,7 @@ void yaget::render::AssetCache::SaveCachedAsset(const io::Tag& tag, io::Buffer b
             // mCacheIndex[tag.mGuid] = mCache.mWriteOffset, io::size_data(buffer);
             //location.mSize = io::size_data(buffer);
             io::CopyBuffer(buffer, mCache.mBuffer, location.mOffset);
-            mCacheStatus = ored(mCacheStatus, CacheStatus::Dirty);
+            mCacheStatus = meta::ored(mCacheStatus, CacheStatus::Dirty);
 
             return;
         }
@@ -318,7 +318,7 @@ void yaget::render::AssetCache::SaveCachedAsset(const io::Tag& tag, io::Buffer b
     mCacheIndex.insert({ tag.mGuid, {mCache.mWriteOffset, io::size_data(buffer)} });
     mCache.AssureWriteSize(io::size_data(buffer));
     mCache.WriteDataChunk(buffer);
-    mCacheStatus = ored(mCacheStatus, CacheStatus::Holes);
+    mCacheStatus = meta::ored(mCacheStatus, CacheStatus::Holes);
 }
 
 
@@ -326,7 +326,7 @@ void yaget::render::AssetCache::SaveCachedAsset(const io::Tag& tag, io::Buffer b
 void yaget::render::AssetCache::ClearCachedAsset(const io::Tag& tag)
 {
     mCacheIndex.erase(tag.mGuid);
-    mCacheStatus = ored(mCacheStatus, CacheStatus::Dirty);
+    mCacheStatus = meta::ored(mCacheStatus, CacheStatus::Dirty);
 }
 
 

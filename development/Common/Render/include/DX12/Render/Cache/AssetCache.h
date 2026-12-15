@@ -120,28 +120,10 @@ namespace yaget::render
 
 
     //------------------------------------------------------------------------------------------------
-    template <typename E>
-    constexpr E ored(E lhs, E rhs)
-    {
-        return static_cast<E>(
-            static_cast<uint64_t>(lhs) | static_cast<uint64_t>(rhs));
-    }
-
-
-    //------------------------------------------------------------------------------------------------
-    template <typename E>
-    constexpr E anded(E lhs, E rhs)
-    {
-        return static_cast<E>(
-            static_cast<uint64_t>(lhs) & static_cast<uint64_t>(rhs));
-    }
-
-
-    //------------------------------------------------------------------------------------------------
     // Overload the bitwise OR operator for CarOptions
     constexpr AssetCacheType operator|(AssetCacheType lhs, AssetCacheType rhs)
     {
-        return ored(lhs, rhs);
+        return meta::ored(lhs, rhs);
     }
 
 
@@ -149,7 +131,7 @@ namespace yaget::render
     // Overload bitwise AND operator (and others like &, ^, ~, etc.)
     constexpr AssetCacheType operator&(AssetCacheType lhs, AssetCacheType rhs)
     {
-        return anded(lhs, rhs);
+        return meta::anded(lhs, rhs);
     }
 
     constexpr bool has(AssetCacheType source, AssetCacheType target)

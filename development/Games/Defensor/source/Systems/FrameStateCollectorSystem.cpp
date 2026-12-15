@@ -25,7 +25,6 @@ namespace
 
         using RowPolicy = comp::RowPolicy<Comps*...>;
         constexpr size_t coordinatorIndex = comp::metatypes::coordinator_index_for_components<typename RowPolicy::Row, CS>;
-        constexpr size_t entitySize = sizeof(defensor::render::EntityState);
 
         YAGET_ASSERT(coordinatorIndex != comp::metatypes::InvalidCoordinatorIndex, "No Coordinator for requested Components: '%s'.", 
             conv::Combine(comp::db::GetPolicyRowNames<typename RowPolicy::Row>(), ", ").c_str());
@@ -48,10 +47,10 @@ namespace
                     ResolveAssetTag<comp::db_render_pass::Section>(assetComponent, app.VTS());
                 }
 
-                defensor::render::EntityState entityState = callback(itemId, row);
+                auto entityState = callback(itemId, row);
 
                 ++(currentFrameState->mNumEntities);
-                currentFrameState->AssureWriteSize(entitySize);
+                currentFrameState->AssureWriteSize(sizeof(entityState));
                 currentFrameState->WriteDataChunk(&entityState, sizeof(entityState));
 
                 return true;
@@ -65,7 +64,7 @@ namespace
 
     //-------------------------------------------------------------------------------------------------
     template <AssetMatrix T>   
-    void ExtractMatrix(const T* assetComponent, defensor::render::EntityState& entityState)
+    void ExtractMatrix(const T* assetComponent, auto& entityState)
     {
         const auto matrix = assetComponent->Matrix();
         math3d::GetMatrixAsFloats(matrix, entityState.mMatrix);
@@ -77,7 +76,7 @@ namespace
 
     //-------------------------------------------------------------------------------------------------
     template <AssetGuid T>   
-    void ExtractGuid(const T* assetComponent, defensor::render::EntityState& entityState)
+    void ExtractGuid(const T* assetComponent, auto& entityState)
     {
         constexpr auto guidSize = sizeof(yaget::Guid::DataBuffer);
         memcpy(entityState.mAssetGuid, assetComponent->mAssetTag.mGuid.bytes().data(), guidSize);
@@ -98,15 +97,15 @@ void defensor::game::FrameStateCollectorSystem::OnUpdate(comp::Id_t id, const ti
 {
     if (id == comp::END_ID_MARKER)
     {
-        constexpr size_t entitySize = sizeof(render::EntityState);
-        auto currentFrameState = mMessaging.CreatePayload(entitySize * mUsedEntitiesNumber);
+        auto currentFrameState = mMessaging.CreatePayload(mEntitiesUsedMemory);
 
         //----------------------------------------------------------------------------------------------------------------------------------
+        // (ValidFields::Matrix | ValidFields::AssetGuid) comp::LocationComponent3, comp::MaterialComponent
         ProcessComponents<CoordinatorSet, comp::LocationComponent3, comp::MaterialComponent>(mApp, currentFrameState, GetCS(), [&currentFrameState, &app = mApp](comp::Id_t itemId, const auto& row)
         {
             auto& [locationComponent, materialComponent] = row;
 
-            render::EntityState entityState{ .mId = comp::StripQualifiers(itemId) };
+            render::items::RenderableState entityState{ .mId = comp::StripQualifiers(itemId) };
 
             ExtractMatrix(locationComponent, entityState);
             ExtractGuid(materialComponent, entityState);
@@ -115,22 +114,25 @@ void defensor::game::FrameStateCollectorSystem::OnUpdate(comp::Id_t id, const ti
         });
 
         //----------------------------------------------------------------------------------------------------------------------------------
+        // (ValidFields::Matrix) comp::LocationComponent3, comp::TextComponent
         ProcessComponents<CoordinatorSet, comp::LocationComponent3, comp::TextComponent>(mApp, currentFrameState, GetCS(), [&currentFrameState, &app = mApp](comp::Id_t itemId, const auto& row)
         {
             auto& [locationComponent, textComponent] = row;
             
-            render::EntityState entityState{ .mId = comp::StripQualifiers(itemId), .mAssetType = render::EntityState::AssetType::Text };
+            render::items::TextState entityState{ .mId = comp::StripQualifiers(itemId), .mAssetType = render::items::AssetType::Text };
             ExtractMatrix(locationComponent, entityState);
 
             return entityState;
         });
 
         //----------------------------------------------------------------------------------------------------------------------------------
+        // (ValidFields::Matrix | ValidFields::Name) comp::CameraComponent
         ProcessComponents<CoordinatorSet, comp::CameraComponent>(mApp, currentFrameState, GetCS(), [&currentFrameState, &app = mApp](comp::Id_t itemId, const auto& row)
         {
             auto& [cameraComponent] = row;
             
-            render::EntityState entityState{ .mId = comp::StripQualifiers(itemId), .mAssetType = render::EntityState::AssetType::Camera };
+            render::items::CameraState entityState{ .mId = comp::StripQualifiers(itemId), .mAssetType = render::items::AssetType::Camera };
+
             ExtractMatrix(cameraComponent, entityState);
 
             entityState.CopyName(cameraComponent->template GetValue<yaget::comp::db_camera::Name>());
@@ -139,17 +141,18 @@ void defensor::game::FrameStateCollectorSystem::OnUpdate(comp::Id_t id, const ti
         });
 
         //----------------------------------------------------------------------------------------------------------------------------------
+        // (ValidFields::AssetGuid) comp::RenderPassComponent
         ProcessComponents<CoordinatorSet, comp::RenderPassComponent>(mApp, currentFrameState, GetCS(), [&currentFrameState, &app = mApp](comp::Id_t itemId, const auto& row)
         {
             auto& [renderPassComponent] = row;
-            
-            render::EntityState entityState{ .mId = comp::StripQualifiers(itemId), .mAssetType = render::EntityState::AssetType::RenderPass };
+
+            render::items::RenderPassState entityState{ .mId = comp::StripQualifiers(itemId), .mAssetType = render::items::AssetType::RenderPass };
             ExtractGuid(renderPassComponent, entityState);
 
             return entityState;
         });
 
-        mUsedEntitiesNumber = currentFrameState->mNumEntities;
+        mEntitiesUsedMemory = io::size_data(currentFrameState->mBuffer);
         mMessaging.SetPayload(currentFrameState);
     }
 }

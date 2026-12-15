@@ -708,15 +708,31 @@ namespace yaget::meta
 
 
     //-------------------------------------------------------------------------------------------------
-    // Remove values in set2 from set 1 and return the result
+    // Remove all values which are in set2 from set1 and return what is left.
     template <typename T>
     T get_difference(const T& set1, const T& set2)
     {
         T result{};
         
-        std::set_difference(set1.begin(), set1.end(), set2.begin(), set2.end(), std::inserter(result, result.end()));
+        std::ranges::set_difference(set1, set2, std::inserter(result, result.end()));
         return result;
     }
+
+    //------------------------------------------------------------------------------------------------
+    template <typename E>
+    constexpr E ored(E lhs, E rhs)
+    {
+        return static_cast<E>(static_cast<uint64_t>(lhs) | static_cast<uint64_t>(rhs));
+    }
+
+
+    //------------------------------------------------------------------------------------------------
+    template <typename E>
+    constexpr E anded(E lhs, E rhs)
+    {
+        return static_cast<E>(static_cast<uint64_t>(lhs) & static_cast<uint64_t>(rhs));
+    }
+
 
     //-------------------------------------------------------------------------------------------------
     // used to create array of visitor objects

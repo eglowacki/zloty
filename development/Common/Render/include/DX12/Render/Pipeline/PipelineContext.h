@@ -120,7 +120,6 @@ namespace yaget::render
                 passesDesignatedItems.append_range(frame.mScenePass->mDesignatedSceneItems);
             }
 
-            //auto components = coordinator.template GetComponents<RenderComponent>();
             auto filteredComponents = components | std::views::filter([&passesDesignatedItems](const auto& renderComponent)
             {
                 bool result = std::ranges::none_of(passesDesignatedItems, [&renderComponent](const auto& tag)

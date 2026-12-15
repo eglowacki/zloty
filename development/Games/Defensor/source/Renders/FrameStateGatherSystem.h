@@ -29,6 +29,8 @@ namespace defensor::render
 
     private:
         void OnUpdate(comp::Id_t id, const time::GameClock& gameClock, metrics::Channel& channel, SceneComponent* sceneComponent);
+
+        SceneComponent mLastRenderSceneComponent;
     };
 
 

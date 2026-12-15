@@ -808,6 +808,31 @@ namespace yaget
             }
         }
 
+        template <typename E>
+        std::string EnumBitsToString(E value)
+        {
+            std::string result;
+
+            auto temp_value = static_cast<uint64_t>(value); // Work with a copy
+
+            while (temp_value != 0)
+            {
+                // The expression (temp_value & -temp_value) isolates the least significant set bit
+                uint64_t lsb = temp_value & (-static_cast<int64_t>(temp_value));
+
+                auto singleValue = static_cast<E>(lsb);
+                const auto enumName = magic_enum::enum_name(singleValue);
+
+                result += result.empty() ? enumName : " | " + std::string(enumName);
+
+                // Clear the least significant set bit
+                temp_value ^= lsb;
+                // Alternatively, a common trick to clear the LSB: temp_value &= (temp_value - 1);
+            }
+
+            return result;
+        }
+
     } // namespace conv
 
     //! compare if sourceString can match filterString pattern

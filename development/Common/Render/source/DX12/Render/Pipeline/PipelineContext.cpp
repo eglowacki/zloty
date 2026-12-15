@@ -238,10 +238,8 @@ void yaget::render::PipelineContext::OnResetDevice(const app::WindowFrame& windo
 
 
 //-------------------------------------------------------------------------------------------------
-void yaget::render::PipelineContext::BindFramePass(const io::Tag& /*tag*/)
+void yaget::render::PipelineContext::BindFramePass(const io::Tag& tag)
 {
-    auto tag = mVTS.GetTag("FramePasses@MainMenu");
-
     if (mBoundFramePasses != tag)
     {
         if (auto passAsset = mFramePassStorage.GetAsset(tag))

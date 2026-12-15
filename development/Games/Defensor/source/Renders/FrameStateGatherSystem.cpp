@@ -2,9 +2,42 @@
 #include "DefensorRenderTypes.h"
 
 
+namespace
+{
+//    template <typename S>
+//    const S* GetNextState(const auto* fieldState, const uint8_t* buffer, size_t& bufferSize)
+//    {
+//        using namespace yaget;
+//
+//        if (fieldState->mFields == S::StateFields)
+//        {
+//            auto requestedState = io::cast_data_to_ptr<S>(buffer);
+//            bufferSize = sizeof(S);
+//
+//            return requestedState;
+//        }
+//        else
+//        {
+//            YAGET_ASSERT(false, "AssetType: '%s' with fields: '{%s}' not handled", conv::ToString(fieldState->mAssetType).c_str(), conv::EnumBitsToString(fieldState->mFields).c_str());
+//        }
+//
+//        return {};
+//    }
+//
+    void Copy(const defensor::render::SceneComponent* source, defensor::render::SceneComponent* target)
+    {
+        target->mRenderPassTag = source->mRenderPassTag;
+        target->mEntitiesBuffer = source->mEntitiesBuffer;
+        target->mBufferKeys = source->mBufferKeys;
+        target->mCameras = source->mCameras;
+    }
+
+}
+
 //-------------------------------------------------------------------------------------------------
 defensor::render::FrameStateGatherSystem::FrameStateGatherSystem(Messaging& messaging, Application& app, RenderCoordinatorSet& coordinatorSet)
     : RenderSystemApp("FrameStateGatherSystem", messaging, app, [this](auto&&... params) { OnUpdate(params...); }, coordinatorSet, true)
+    , mLastRenderSceneComponent{ comp::GLOBAL_ID_MARKER }
 {
 }
 
@@ -15,74 +48,91 @@ void defensor::render::FrameStateGatherSystem::OnUpdate(comp::Id_t id, const tim
 {
     if (id == comp::GLOBAL_ID_MARKER)
     {
-        //EntityState blankState;
-        //math3d::GetMatrixAsFloats(math3d::Matrix::Identity, blankState.mMatrix);
-        sceneComponent->mCameras = {};
-
         if (auto payload = mMessaging.ConsumePayload())
         {
             auto& vts = mApp.VTS();
 
-            auto entityState = io::cast_data<EntityState>(payload->mBuffer);
             for (auto i = 0; i < payload->mNumEntities; ++i)
             {
-                switch (entityState->mAssetType)
+                auto fieldState = payload->GetPtr<items::FieldsState>();
+
+                switch (fieldState->mAssetType)
                 {
-                    case EntityState::AssetType::Default:
-                        sceneComponent->mEntities.push_back(*entityState);
-                        break;
-                    case EntityState::AssetType::Text:
-                        YAGET_ASSERT(false, "Need to implement text component handling!");
-                        break;
-                    case EntityState::AssetType::RenderPass:
+                case items::AssetType::Default:
                     {
-                        Guid guid(entityState->mAssetGuid);
+                        // if (fieldState->mFields == S::StateFields)
+                        // NOTE(eg) can we verify this inside GetNextState?
+                        auto renderableState = payload->GetNextState<items::RenderableState>();
+                        sceneComponent->AddState(*renderableState);
+                        break;
+
+                    }
+                case items::AssetType::Text:
+                    {
+                        YAGET_ASSERT(false, "Need to implement text component handling!");
+
+                        auto textState = payload->GetNextState<items::TextState>();
+                        textState;
+
+                        break;
+
+                    }
+                case items::AssetType::RenderPass:
+                    {
+                        auto renderPassState = payload->GetNextState<items::RenderPassState>();
+
+                        Guid guid(renderPassState->mAssetGuid);
                         auto renderPassTag = mApp.VTS().FindTag(guid);
 
                         sceneComponent->mRenderPassTag = renderPassTag;
                         break;
+
                     }
-                    case EntityState::AssetType::Camera:
-                        sceneComponent->mCameras.push_back(*entityState);
+                case items::AssetType::Camera:
+                    {
+                        auto cameraState = payload->GetNextState<items::CameraState>();
+                        sceneComponent->AddCamera(*cameraState);
                         break;
-                    default:
-                        YAGET_ASSERT(false, "Need to implement Entity handling for type: '%s'.", conv::ToString(entityState->mAssetType).c_str());
-                        break;
+
+                    }
+                default:
+                    YAGET_ASSERT(false, "Need to implement Entity handling for type: '%s'.", conv::ToString(fieldState->mAssetType).c_str());
+                    break;
                 }
-
-                entityState++;
             }
-
+                
             using RenderEntity = comp::RowPolicy<yaget::render::RenderComponent*>;
 
-            comp::ItemIds newFrameRenderIds = sceneComponent->mEntities | std::views::transform([](const auto& e)
-            {
-                return e.mId;
-            }) | std::ranges::to<std::set>();
+            comp::ItemIds newFrameRenderIds = sceneComponent->GetRenderableIds();
 
             auto& coordinator = GetCS().GetCoordinator<RenderEntity>();
             auto oldFrameRenderIds = coordinator.GetItemIds<RenderEntity>();
 
-            comp::ItemIds newIds, deletedIds;
-            std::ranges::set_difference(newFrameRenderIds, oldFrameRenderIds, std::inserter(newIds, newIds.end()));
-            std::ranges::set_difference(oldFrameRenderIds, newFrameRenderIds, std::inserter(deletedIds, deletedIds.end()));
+            auto newIds = meta::get_difference(newFrameRenderIds, oldFrameRenderIds);
+            auto deletedIds = meta::get_difference(oldFrameRenderIds, newFrameRenderIds);
 
-            auto& device = GetDevice();
-            const auto& adapter = device.GetAdapter();
-            std::ranges::for_each(newIds, [this, sceneComponent, &adapter, &vts](const auto& id)
+            std::ranges::for_each(newIds, [this, sceneComponent, &vts](const auto& id)
             {
-                auto data = sceneComponent->FindState(id);
-                Guid guid(data->mAssetGuid);
-                auto assetTag = mApp.VTS().FindTag(guid);
-                YLOG_CERROR("REND", assetTag.IsValid(), "Render Asset '%s' does not exist.", conv::ToString(guid).c_str());
+                if (auto renderableState = sceneComponent->FindState<items::RenderableState>(id))
+                {
+                    Guid guid(renderableState->mAssetGuid);
+                    auto assetTag = mApp.VTS().FindTag(guid);
+                    YLOG_CERROR("REND", assetTag.IsValid(), "Render Asset '%s' does not exist.", conv::ToString(guid).c_str());
 
-                GetCS().AddComponent<yaget::render::RenderComponent>(id, math3d::Matrix(data->mMatrix), assetTag);
+                    GetCS().AddComponent<yaget::render::RenderComponent>(id, math3d::Matrix(renderableState->mMatrix), assetTag);
+                }
             });
 
             std::ranges::for_each(deletedIds, [this](const auto& id)
             {
                 GetCS().RemoveComponent<yaget::render::RenderComponent>(id);
             });
+
+            Copy(sceneComponent, &mLastRenderSceneComponent);
+        }
+        else if (!mLastRenderSceneComponent.mBufferKeys.empty() || !mLastRenderSceneComponent.mCameras.empty())
+        {
+            Copy(&mLastRenderSceneComponent, sceneComponent);
         }
     }
 }
@@ -101,6 +151,9 @@ void defensor::render::FrameStateClearSystem::OnUpdate(comp::Id_t id, const time
 {
     if (id == comp::GLOBAL_ID_MARKER)
     {
-        sceneComponent->mEntities = {};
+        sceneComponent->mRenderPassTag = {};
+        sceneComponent->mEntitiesBuffer.Clear();
+        sceneComponent->mBufferKeys.clear();
+        sceneComponent->mCameras = {};
     }
 }
