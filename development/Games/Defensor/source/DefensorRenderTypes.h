@@ -117,6 +117,9 @@ namespace defensor::render::items
         AssetType mAssetType = AssetType::Default;
         comp::Id_t mId = comp::INVALID_ID;
         float mMatrix[16] = {};
+
+        float* Matrix() { return mMatrix; }
+        const float* Matrix() const { return mMatrix; }
     };
 
     template <size_t Size, size_t U>
@@ -139,7 +142,8 @@ namespace defensor::render::items
         float mMatrix[16] = {};
         uint8_t mUserData[Size] = {};
 
-
+        float* Matrix() { return mMatrix; }
+        const float* Matrix() const { return mMatrix; }
         io::BufferView UserData() { return io::BufferView{ mUserData, U }; }
     };
 
@@ -169,7 +173,6 @@ namespace defensor::render::items
         unsigned char mAssetGuid[16] = {};
         uint8_t mUserData[Size] = {};
 
-
         io::BufferView UserData() { return io::BufferView{ mUserData, U }; }
     };
 
@@ -184,7 +187,6 @@ namespace defensor::render::items
         AssetType mAssetType = AssetType::Default;
         comp::Id_t mId = comp::INVALID_ID;
         char mName[32] = {};
-
 
         void CopyName(const std::string& fromName) { CopyNameField(fromName.c_str(), mName, sizeof(mName)); }
     };
@@ -202,10 +204,7 @@ namespace defensor::render::items
         char mName[32] = {};
         uint8_t mUserData[Size] = {};
 
-
         io::BufferView UserData() { return io::BufferView{ mUserData, U }; }
-
-
         void CopyName(const std::string& fromName) { CopyNameField(fromName.c_str(), mName, sizeof(mName)); }
     };
 
@@ -221,6 +220,9 @@ namespace defensor::render::items
         comp::Id_t mId = comp::INVALID_ID;
         float mMatrix[16] = {};
         unsigned char mAssetGuid[16] = {};
+
+        float* Matrix() { return mMatrix; }
+        const float* Matrix() const { return mMatrix; }
     };
 
     //------------------------------------------------------------------------------------------------
@@ -237,7 +239,8 @@ namespace defensor::render::items
         unsigned char mAssetGuid[16] = {};
         uint8_t mUserData[Size] = {};
 
-
+        float* Matrix() { return mMatrix; }
+        const float* Matrix() const { return mMatrix; }
         io::BufferView UserData() { return io::BufferView{ mUserData, U }; }
     };
 
@@ -254,7 +257,8 @@ namespace defensor::render::items
         float mMatrix[16] = {};
         char mName[32] = {};
 
-
+        float* Matrix() { return mMatrix; }
+        const float* Matrix() const { return mMatrix; }
         void CopyName(const std::string& fromName) { CopyNameField(fromName.c_str(), mName, sizeof(mName)); }
     };
 
@@ -272,10 +276,9 @@ namespace defensor::render::items
         char mName[32] = {};
         uint8_t mUserData[Size] = {};
 
-
+        float* Matrix() { return mMatrix; }
+        const float* Matrix() const { return mMatrix; }
         io::BufferView UserData() { return io::BufferView{ mUserData, U }; }
-
-
         void CopyName(const std::string& fromName) { CopyNameField(fromName.c_str(), mName, sizeof(mName)); }
     };
 
@@ -293,7 +296,8 @@ namespace defensor::render::items
         unsigned char mAssetGuid[16] = {};
         char mName[32] = {};
 
-
+        float* Matrix() { return mMatrix; }
+        const float* Matrix() const { return mMatrix; }
         void CopyName(const std::string& fromName) { CopyNameField(fromName.c_str(), mName, sizeof(mName)); }
     };
 
@@ -312,10 +316,9 @@ namespace defensor::render::items
         char mName[32] = {};
         uint8_t mUserData[Size] = {};
 
-
+        float* Matrix() { return mMatrix; }
+        const float* Matrix() const { return mMatrix; }
         io::BufferView UserData() { return io::BufferView{ mUserData, U }; }
-
-
         void CopyName(const std::string& fromName) { CopyNameField(fromName.c_str(), mName, sizeof(mName)); }
     };
 
@@ -331,7 +334,6 @@ namespace defensor::render::items
         comp::Id_t mId = comp::INVALID_ID;
         unsigned char mAssetGuid[16] = {};
         char mName[32] = {};
-
 
         void CopyName(const std::string& fromName) { CopyNameField(fromName.c_str(), mName, sizeof(mName)); }
     };
@@ -350,10 +352,7 @@ namespace defensor::render::items
         char mName[32] = {};
         uint8_t mUserData[Size] = {};
 
-
         io::BufferView UserData() { return io::BufferView{ mUserData, U }; }
-
-
         void CopyName(const std::string& fromName) { CopyNameField(fromName.c_str(), mName, sizeof(mName)); }
     };
 

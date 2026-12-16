@@ -67,7 +67,7 @@ namespace
     void ExtractMatrix(const T* assetComponent, auto& entityState)
     {
         const auto matrix = assetComponent->Matrix();
-        math3d::GetMatrixAsFloats(matrix, entityState.mMatrix);
+        math3d::GetMatrixAsFloats(matrix, entityState.Matrix());
     }
 
     //-------------------------------------------------------------------------------------------------
@@ -134,7 +134,6 @@ void defensor::game::FrameStateCollectorSystem::OnUpdate(comp::Id_t id, const ti
             render::items::CameraState entityState{ .mId = comp::StripQualifiers(itemId), .mAssetType = render::items::AssetType::Camera };
 
             ExtractMatrix(cameraComponent, entityState);
-
             entityState.CopyName(cameraComponent->template GetValue<yaget::comp::db_camera::Name>());
 
             return entityState;
