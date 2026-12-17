@@ -1,0 +1,3 @@
+#include "DefensorRenderTypes.h"
+
+DISREGARD_LINKER_4221(COMPILER_VERIFICATION_DefensorRenderTypes_h)

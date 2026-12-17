@@ -101,7 +101,7 @@ void defensor::game::FrameStateCollectorSystem::OnUpdate(comp::Id_t id, const ti
 
         //----------------------------------------------------------------------------------------------------------------------------------
         // (ValidFields::Matrix | ValidFields::AssetGuid) comp::LocationComponent3, comp::MaterialComponent
-        ProcessComponents<CoordinatorSet, comp::LocationComponent3, comp::MaterialComponent>(mApp, currentFrameState, GetCS(), [&currentFrameState, &app = mApp](comp::Id_t itemId, const auto& row)
+        ProcessComponents<CoordinatorSet, comp::LocationComponent3, comp::MaterialComponent>(mApp, currentFrameState, GetCS(), [](comp::Id_t itemId, const auto& row)
         {
             auto& [locationComponent, materialComponent] = row;
 
@@ -115,7 +115,7 @@ void defensor::game::FrameStateCollectorSystem::OnUpdate(comp::Id_t id, const ti
 
         //----------------------------------------------------------------------------------------------------------------------------------
         // (ValidFields::Matrix) comp::LocationComponent3, comp::TextComponent
-        ProcessComponents<CoordinatorSet, comp::LocationComponent3, comp::TextComponent>(mApp, currentFrameState, GetCS(), [&currentFrameState, &app = mApp](comp::Id_t itemId, const auto& row)
+        ProcessComponents<CoordinatorSet, comp::LocationComponent3, comp::TextComponent>(mApp, currentFrameState, GetCS(), [](comp::Id_t itemId, const auto& row)
         {
             auto& [locationComponent, textComponent] = row;
             
@@ -127,21 +127,21 @@ void defensor::game::FrameStateCollectorSystem::OnUpdate(comp::Id_t id, const ti
 
         //----------------------------------------------------------------------------------------------------------------------------------
         // (ValidFields::Matrix | ValidFields::Name) comp::CameraComponent
-        ProcessComponents<CoordinatorSet, comp::CameraComponent>(mApp, currentFrameState, GetCS(), [&currentFrameState, &app = mApp](comp::Id_t itemId, const auto& row)
+        ProcessComponents<CoordinatorSet, comp::CameraComponent>(mApp, currentFrameState, GetCS(), [](comp::Id_t itemId, const auto& row)
         {
             auto& [cameraComponent] = row;
             
             render::items::CameraState entityState{ .mId = comp::StripQualifiers(itemId), .mAssetType = render::items::AssetType::Camera };
 
             ExtractMatrix(cameraComponent, entityState);
-            entityState.CopyName(cameraComponent->template GetValue<yaget::comp::db_camera::Name>());
+            entityState.SetName(cameraComponent->template GetValue<yaget::comp::db_camera::Name>());
 
             return entityState;
         });
 
         //----------------------------------------------------------------------------------------------------------------------------------
         // (ValidFields::AssetGuid) comp::RenderPassComponent
-        ProcessComponents<CoordinatorSet, comp::RenderPassComponent>(mApp, currentFrameState, GetCS(), [&currentFrameState, &app = mApp](comp::Id_t itemId, const auto& row)
+        ProcessComponents<CoordinatorSet, comp::RenderPassComponent>(mApp, currentFrameState, GetCS(), [](comp::Id_t itemId, const auto& row)
         {
             auto& [renderPassComponent] = row;
 

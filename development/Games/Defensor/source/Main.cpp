@@ -1,9 +1,7 @@
+#include "DefensorRenderTypes.h"
 #include "MainGame.h"
 #include "YagetVersion.h"
 #include "App/AppHarness.h"
-
-
-#include "VTS/DiagnosticVirtualTransportSystem.h"
 #include "LoggerCpp/OutputConsole.h"
 #include "LoggerCpp/OutputDebug.h"
 #include "LoggerCpp/OutputFile.h"

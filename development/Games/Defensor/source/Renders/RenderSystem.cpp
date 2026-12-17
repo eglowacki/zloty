@@ -118,9 +118,9 @@ void defensor::render::RenderSystem::OnUpdate(comp::Id_t id, const time::GameClo
             {
                 auto renderComponent = std::get<RenderComponent*>(row);
                 renderComponent->UpdateMatrix(math3d::Matrix(renderableState->mMatrix));
-                if (renderComponent->mSceneItemTag.mGuid != Guid(renderableState->mAssetGuid))
+                if (renderComponent->mSceneItemTag.mGuid != renderableState->AssetGuid())
                 {
-                    renderComponent->mSceneItemTag = vts.FindTag(Guid(renderableState->mAssetGuid));
+                    renderComponent->mSceneItemTag = vts.FindTag(renderableState->AssetGuid());
                 }
             }
             else

@@ -809,11 +809,21 @@ namespace yaget
         }
 
         template <typename E>
-        std::string EnumBitsToString(E value)
+        std::string EnumBitsToString(E value, std::string prefix = "")
         {
             std::string result;
 
             auto temp_value = static_cast<uint64_t>(value); // Work with a copy
+
+            if (!prefix.empty())
+            {
+                prefix += "::";
+            }
+
+            if (temp_value == 0)
+            {
+                result = prefix + std::string(magic_enum::enum_name(value));
+            }
 
             while (temp_value != 0)
             {
@@ -823,7 +833,7 @@ namespace yaget
                 auto singleValue = static_cast<E>(lsb);
                 const auto enumName = magic_enum::enum_name(singleValue);
 
-                result += result.empty() ? enumName : " | " + std::string(enumName);
+                result += result.empty() ? prefix + std::string(enumName) : " | " + prefix + std::string(enumName);
 
                 // Clear the least significant set bit
                 temp_value ^= lsb;

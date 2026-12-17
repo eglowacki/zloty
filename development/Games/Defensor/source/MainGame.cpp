@@ -22,7 +22,7 @@
 #include "VTS/ToolVirtualTransportSystem.h"
 
 #include "ComponentPatterns/FileGenerator.h"
-
+#include "ComponentPatterns/RenderItemsStateGenerator.h"
 #include "../resource.h"
 
 #if 0
@@ -248,12 +248,18 @@ namespace
 
 #include <set>
 
+//#define YAGET_GENERATE_STATE_FILE
+
 int defensor::Run(const yaget::args::Options& options)
 {
     using namespace yaget;
 
+#ifdef YAGET_GENERATE_STATE_FILE
+    options;
     //comp::patterns::generator::GenerateFile<game::DefensorSystemsCoordinator>();
-
+    yaget::render::items_state::generator::GenerateFile(static_cast<size_t>(defensor::render::items::ValidFields::User), "C:/EdgarDev/zloty/development/Games/Defensor/source/generated/RenderItemStates.h");
+    return 0;
+#else
     if (options.find<bool>("vts_fix", false))
     {
         io::diag::VirtualTransportSystem vtsFixer(false, "$(DatabaseFolder)/vts.sqlite");
@@ -292,4 +298,5 @@ int defensor::Run(const yaget::args::Options& options)
 
     auto returnResult = comp::gs::RunGame<game::DefensorSystemsCoordinator, render::DefensorSystemsCoordinator>(messaging, app, [&splashScreenUpdater]() { splashScreenUpdater.OnTick(); });
     return returnResult;
+#endif
 }
