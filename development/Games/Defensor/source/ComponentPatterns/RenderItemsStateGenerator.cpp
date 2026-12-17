@@ -200,7 +200,4 @@ void yaget::render::items_state::generator::GenerateFile(size_t maxBits, const c
     {
         YLOG_ERROR("DEF", "%s", errorMsg.c_str());
     }
-
-    int z = 0;
-    z;
 }
