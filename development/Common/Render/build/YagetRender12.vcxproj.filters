@@ -20,9 +20,6 @@
     <Filter Include="Source Files\UI Files\ImGui Files">
       <UniqueIdentifier>{4b279477-89ab-40c1-90e1-5e3545664106}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source Files\UI Files\ImGui Files\Backends">
-      <UniqueIdentifier>{44340cf2-30ba-447e-b663-5bcf3372c2e5}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source Files\Platform Files\MemAlloc Files">
       <UniqueIdentifier>{d867235c-ceca-4bec-9f48-68476b7e930b}</UniqueIdentifier>
     </Filter>
@@ -56,6 +53,39 @@
     <Filter Include="Source Files\Component Files">
       <UniqueIdentifier>{9f7c3d35-19a1-4c1e-856c-7198438a327f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\UI Files\ImGui Files\Backends Files">
+      <UniqueIdentifier>{369b01d9-3ade-49ea-9b82-8299af8b9a24}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\UI Files\ImGui Files\Docs">
+      <UniqueIdentifier>{4288ac00-0283-4dfc-aced-7b16356e17ac}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\UI Files\ImGui Files\Examples">
+      <UniqueIdentifier>{94033e6d-d01a-4073-8bfb-8800745571e5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\UI Files\ImGui Files\Examples\example_null">
+      <UniqueIdentifier>{1e13316b-6e47-4b72-9d6e-9aee5ed69ef8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\UI Files\ImGui Files\Examples\example_win32_directx12">
+      <UniqueIdentifier>{fcc9edc0-429d-4135-b29a-bcf299fac4c0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\UI Files\ImGui Files\misc">
+      <UniqueIdentifier>{8756ecbf-328e-4ac2-9604-ba3ce0cffca1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\UI Files\ImGui Files\misc\cpp">
+      <UniqueIdentifier>{d9ae677d-7525-4433-8436-616c861e744d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\UI Files\ImGui Files\misc\debuggers">
+      <UniqueIdentifier>{a41ccdf5-439b-42ba-af79-2529e6f805e6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\UI Files\ImGui Files\misc\fonts">
+      <UniqueIdentifier>{16fe6c92-f432-4c36-855e-f45d1268b5e6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\UI Files\ImGui Files\misc\freetype">
+      <UniqueIdentifier>{4d3f4dd5-4dde-4110-8d45-10cd62962a7f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\UI Files\ImGui Files\misc\simgle_file">
+      <UniqueIdentifier>{e9afb32f-1de3-4883-93e6-0f24c3924259}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\include\DX12\Render\Device.h">
@@ -70,32 +100,8 @@
     <ClInclude Include="..\source\DX12\Render\Triangle\Triangle.h">
       <Filter>Source Files\Triangle Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\source\DX12\imgui-docking\imconfig.h">
-      <Filter>Source Files\UI Files\ImGui Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\source\DX12\imgui-docking\imgui.h">
-      <Filter>Source Files\UI Files\ImGui Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\source\DX12\imgui-docking\imgui_internal.h">
-      <Filter>Source Files\UI Files\ImGui Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\source\DX12\imgui-docking\imstb_rectpack.h">
-      <Filter>Source Files\UI Files\ImGui Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\source\DX12\imgui-docking\imstb_textedit.h">
-      <Filter>Source Files\UI Files\ImGui Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\source\DX12\imgui-docking\imstb_truetype.h">
-      <Filter>Source Files\UI Files\ImGui Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\source\DX12\Render\UI\Layer.h">
       <Filter>Source Files\UI Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\source\DX12\imgui-docking\backends\imgui_impl_win32.h">
-      <Filter>Source Files\UI Files\ImGui Files\Backends</Filter>
-    </ClInclude>
-    <ClInclude Include="..\source\DX12\imgui-docking\backends\imgui_impl_dx12.h">
-      <Filter>Source Files\UI Files\ImGui Files\Backends</Filter>
     </ClInclude>
     <ClInclude Include="..\source\DX12\Render\Platform\D3D12MemAlloc.h">
       <Filter>Source Files\Platform Files\MemAlloc Files</Filter>
@@ -208,6 +214,42 @@
     <ClInclude Include="..\include\DX12\Render\Scene\RenderFramePasses.h">
       <Filter>Source Files\Scene Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\source\DX12\imgui-docking\imconfig.h">
+      <Filter>Source Files\UI Files\ImGui Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\source\DX12\imgui-docking\imgui.h">
+      <Filter>Source Files\UI Files\ImGui Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\source\DX12\imgui-docking\imgui_internal.h">
+      <Filter>Source Files\UI Files\ImGui Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\source\DX12\imgui-docking\imstb_rectpack.h">
+      <Filter>Source Files\UI Files\ImGui Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\source\DX12\imgui-docking\imstb_textedit.h">
+      <Filter>Source Files\UI Files\ImGui Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\source\DX12\imgui-docking\imstb_truetype.h">
+      <Filter>Source Files\UI Files\ImGui Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\source\DX12\imgui-docking\backends\imgui_impl_dx12.h">
+      <Filter>Source Files\UI Files\ImGui Files\Backends Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\source\DX12\imgui-docking\backends\imgui_impl_null.h">
+      <Filter>Source Files\UI Files\ImGui Files\Backends Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\source\DX12\imgui-docking\backends\imgui_impl_win32.h">
+      <Filter>Source Files\UI Files\ImGui Files\Backends Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\source\DX12\imgui-docking\misc\single_file\imgui_single_file.h">
+      <Filter>Source Files\UI Files\ImGui Files\misc\simgle_file</Filter>
+    </ClInclude>
+    <ClInclude Include="..\source\DX12\imgui-docking\misc\cpp\imgui_stdlib.h">
+      <Filter>Source Files\UI Files\ImGui Files\misc\cpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\source\DX12\imgui-docking\misc\freetype\imgui_freetype.h">
+      <Filter>Source Files\UI Files\ImGui Files\misc\freetype</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\source\DX12\Render\Device.cpp">
@@ -225,29 +267,8 @@
     <ClCompile Include="..\source\DX12\Render\Platform\Adapter.cpp">
       <Filter>Source Files\Platform Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\source\DX12\imgui-docking\imgui.cpp">
-      <Filter>Source Files\UI Files\ImGui Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\source\DX12\imgui-docking\imgui_demo.cpp">
-      <Filter>Source Files\UI Files\ImGui Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\source\DX12\imgui-docking\imgui_draw.cpp">
-      <Filter>Source Files\UI Files\ImGui Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\source\DX12\imgui-docking\imgui_tables.cpp">
-      <Filter>Source Files\UI Files\ImGui Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\source\DX12\imgui-docking\imgui_widgets.cpp">
-      <Filter>Source Files\UI Files\ImGui Files</Filter>
-    </ClCompile>
     <ClCompile Include="..\source\DX12\Render\UI\Layer.cpp">
       <Filter>Source Files\UI Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\source\DX12\imgui-docking\backends\imgui_impl_win32.cpp">
-      <Filter>Source Files\UI Files\ImGui Files\Backends</Filter>
-    </ClCompile>
-    <ClCompile Include="..\source\DX12\imgui-docking\backends\imgui_impl_dx12.cpp">
-      <Filter>Source Files\UI Files\ImGui Files\Backends</Filter>
     </ClCompile>
     <ClCompile Include="..\source\DX12\Render\Platform\D3D12MemAlloc.cpp">
       <Filter>Source Files\Platform Files\MemAlloc Files</Filter>
@@ -354,18 +375,151 @@
     <ClCompile Include="..\source\DX12\Render\Scene\RenderFramePasses.cpp">
       <Filter>Source Files\Scene Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\source\DX12\imgui-docking\imgui.cpp">
+      <Filter>Source Files\UI Files\ImGui Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\DX12\imgui-docking\imgui_demo.cpp">
+      <Filter>Source Files\UI Files\ImGui Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\DX12\imgui-docking\imgui_draw.cpp">
+      <Filter>Source Files\UI Files\ImGui Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\DX12\imgui-docking\imgui_tables.cpp">
+      <Filter>Source Files\UI Files\ImGui Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\DX12\imgui-docking\imgui_widgets.cpp">
+      <Filter>Source Files\UI Files\ImGui Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\DX12\imgui-docking\backends\imgui_impl_dx12.cpp">
+      <Filter>Source Files\UI Files\ImGui Files\Backends Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\DX12\imgui-docking\backends\imgui_impl_null.cpp">
+      <Filter>Source Files\UI Files\ImGui Files\Backends Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\DX12\imgui-docking\backends\imgui_impl_win32.cpp">
+      <Filter>Source Files\UI Files\ImGui Files\Backends Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\DX12\imgui-docking\misc\cpp\imgui_stdlib.cpp">
+      <Filter>Source Files\UI Files\ImGui Files\misc\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\DX12\imgui-docking\misc\fonts\binary_to_compressed_c.cpp">
+      <Filter>Source Files\UI Files\ImGui Files\misc\fonts</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\DX12\imgui-docking\misc\freetype\imgui_freetype.cpp">
+      <Filter>Source Files\UI Files\ImGui Files\misc\freetype</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\DX12\imgui-docking\examples\example_null\main.cpp">
+      <Filter>Source Files\UI Files\ImGui Files\Examples\example_null</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\DX12\imgui-docking\examples\example_win32_directx12\main.cpp">
+      <Filter>Source Files\UI Files\ImGui Files\Examples\example_win32_directx12</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <Natvis Include="..\source\DX12\imgui-docking\misc\debuggers\imgui.natvis">
-      <Filter>Source Files\UI Files\ImGui Files</Filter>
-    </Natvis>
     <Natvis Include="..\source\DX12\Render\Platform\D3D12MemAlloc.natvis">
       <Filter>Source Files\Platform Files\MemAlloc Files</Filter>
     </Natvis>
+    <Natvis Include="..\source\DX12\imgui-docking\misc\debuggers\imgui.natvis">
+      <Filter>Source Files\UI Files\ImGui Files\misc\debuggers</Filter>
+    </Natvis>
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\source\DX12\imgui-docking\misc\debuggers\imgui.natstepfilter">
-      <Filter>Source Files\UI Files\ImGui Files</Filter>
+    <None Include="..\source\DX12\imgui-docking\docs\BACKENDS.md">
+      <Filter>Source Files\UI Files\ImGui Files\Docs</Filter>
     </None>
+    <None Include="..\source\DX12\imgui-docking\docs\CONTRIBUTING.md">
+      <Filter>Source Files\UI Files\ImGui Files\Docs</Filter>
+    </None>
+    <None Include="..\source\DX12\imgui-docking\docs\EXAMPLES.md">
+      <Filter>Source Files\UI Files\ImGui Files\Docs</Filter>
+    </None>
+    <None Include="..\source\DX12\imgui-docking\docs\FAQ.md">
+      <Filter>Source Files\UI Files\ImGui Files\Docs</Filter>
+    </None>
+    <None Include="..\source\DX12\imgui-docking\docs\FONTS.md">
+      <Filter>Source Files\UI Files\ImGui Files\Docs</Filter>
+    </None>
+    <None Include="..\source\DX12\imgui-docking\docs\README.md">
+      <Filter>Source Files\UI Files\ImGui Files\Docs</Filter>
+    </None>
+    <None Include="..\source\DX12\imgui-docking\docs\SECURITY.md">
+      <Filter>Source Files\UI Files\ImGui Files\Docs</Filter>
+    </None>
+    <None Include="..\source\DX12\imgui-docking\misc\debuggers\imgui.gdb">
+      <Filter>Source Files\UI Files\ImGui Files\misc\debuggers</Filter>
+    </None>
+    <None Include="..\source\DX12\imgui-docking\misc\debuggers\imgui.natstepfilter">
+      <Filter>Source Files\UI Files\ImGui Files\misc\debuggers</Filter>
+    </None>
+    <None Include="..\source\DX12\imgui-docking\misc\debuggers\imgui_lldb.py">
+      <Filter>Source Files\UI Files\ImGui Files\misc\debuggers</Filter>
+    </None>
+    <None Include="..\source\DX12\imgui-docking\misc\freetype\README.md">
+      <Filter>Source Files\UI Files\ImGui Files\misc\freetype</Filter>
+    </None>
+    <None Include="..\source\DX12\imgui-docking\examples\example_null\build_win.bat">
+      <Filter>Source Files\UI Files\ImGui Files\Examples\example_null</Filter>
+    </None>
+    <None Include="..\source\DX12\imgui-docking\examples\example_null\example_null.vcxproj">
+      <Filter>Source Files\UI Files\ImGui Files\Examples\example_null</Filter>
+    </None>
+    <None Include="..\source\DX12\imgui-docking\examples\example_null\example_null.vcxproj.filters">
+      <Filter>Source Files\UI Files\ImGui Files\Examples\example_null</Filter>
+    </None>
+    <None Include="..\source\DX12\imgui-docking\examples\example_null\Makefile">
+      <Filter>Source Files\UI Files\ImGui Files\Examples\example_null</Filter>
+    </None>
+    <None Include="..\source\DX12\imgui-docking\examples\example_win32_directx12\build_win.bat">
+      <Filter>Source Files\UI Files\ImGui Files\Examples\example_win32_directx12</Filter>
+    </None>
+    <None Include="..\source\DX12\imgui-docking\examples\example_win32_directx12\example_win32_directx12.vcxproj">
+      <Filter>Source Files\UI Files\ImGui Files\Examples\example_win32_directx12</Filter>
+    </None>
+    <None Include="..\source\DX12\imgui-docking\examples\example_win32_directx12\example_win32_directx12.vcxproj.filters">
+      <Filter>Source Files\UI Files\ImGui Files\Examples\example_win32_directx12</Filter>
+    </None>
+    <None Include="..\source\DX12\imgui-docking\examples\imgui_examples.sln">
+      <Filter>Source Files\UI Files\ImGui Files\Examples</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="..\source\DX12\imgui-docking\docs\CHANGELOG.txt">
+      <Filter>Source Files\UI Files\ImGui Files\Docs</Filter>
+    </Text>
+    <Text Include="..\source\DX12\imgui-docking\docs\TODO.txt">
+      <Filter>Source Files\UI Files\ImGui Files\Docs</Filter>
+    </Text>
+    <Text Include="..\source\DX12\imgui-docking\misc\cpp\README.txt">
+      <Filter>Source Files\UI Files\ImGui Files\misc\cpp</Filter>
+    </Text>
+    <Text Include="..\source\DX12\imgui-docking\misc\debuggers\README.txt">
+      <Filter>Source Files\UI Files\ImGui Files\misc\debuggers</Filter>
+    </Text>
+    <Text Include="..\source\DX12\imgui-docking\examples\README.txt">
+      <Filter>Source Files\UI Files\ImGui Files\Examples</Filter>
+    </Text>
+    <Text Include="..\source\DX12\imgui-docking\misc\README.txt">
+      <Filter>Source Files\UI Files\ImGui Files\misc</Filter>
+    </Text>
+  </ItemGroup>
+  <ItemGroup>
+    <Font Include="..\source\DX12\imgui-docking\misc\fonts\Cousine-Regular.ttf">
+      <Filter>Source Files\UI Files\ImGui Files\misc\fonts</Filter>
+    </Font>
+    <Font Include="..\source\DX12\imgui-docking\misc\fonts\DroidSans.ttf">
+      <Filter>Source Files\UI Files\ImGui Files\misc\fonts</Filter>
+    </Font>
+    <Font Include="..\source\DX12\imgui-docking\misc\fonts\Karla-Regular.ttf">
+      <Filter>Source Files\UI Files\ImGui Files\misc\fonts</Filter>
+    </Font>
+    <Font Include="..\source\DX12\imgui-docking\misc\fonts\ProggyClean.ttf">
+      <Filter>Source Files\UI Files\ImGui Files\misc\fonts</Filter>
+    </Font>
+    <Font Include="..\source\DX12\imgui-docking\misc\fonts\ProggyTiny.ttf">
+      <Filter>Source Files\UI Files\ImGui Files\misc\fonts</Filter>
+    </Font>
+    <Font Include="..\source\DX12\imgui-docking\misc\fonts\Roboto-Medium.ttf">
+      <Filter>Source Files\UI Files\ImGui Files\misc\fonts</Filter>
+    </Font>
   </ItemGroup>
 </Project>
