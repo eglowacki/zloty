@@ -94,7 +94,9 @@ defensor::game::DefensorSystemsCoordinator::DefensorSystemsCoordinator(Messaging
             auto* stageComponent          = LoadComponent<items::StageComponent>(4611686018427387903);
 #endif
 
-            app.Input().PushContext("Edit");
+            //"ContextName": "Main Menu",
+
+            app.Input().PushContext("Main Menu");
         }
     }
     else

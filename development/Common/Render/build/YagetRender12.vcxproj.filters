@@ -86,6 +86,9 @@
     <Filter Include="Source Files\UI Files\ImGui Files\misc\simgle_file">
       <UniqueIdentifier>{e9afb32f-1de3-4883-93e6-0f24c3924259}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\UI Files\Widget Files">
+      <UniqueIdentifier>{8ebcac2f-4a99-4968-8169-7b08fdbb6f18}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\include\DX12\Render\Device.h">
@@ -99,9 +102,6 @@
     </ClInclude>
     <ClInclude Include="..\source\DX12\Render\Triangle\Triangle.h">
       <Filter>Source Files\Triangle Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\source\DX12\Render\UI\Layer.h">
-      <Filter>Source Files\UI Files</Filter>
     </ClInclude>
     <ClInclude Include="..\source\DX12\Render\Platform\D3D12MemAlloc.h">
       <Filter>Source Files\Platform Files\MemAlloc Files</Filter>
@@ -250,6 +250,12 @@
     <ClInclude Include="..\source\DX12\imgui-docking\misc\freetype\imgui_freetype.h">
       <Filter>Source Files\UI Files\ImGui Files\misc\freetype</Filter>
     </ClInclude>
+    <ClInclude Include="..\include\DX12\Render\UI\GuiSystem.h">
+      <Filter>Source Files\UI Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\DX12\Render\UI\Widgets\Layout.h">
+      <Filter>Source Files\UI Files\Widget Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\source\DX12\Render\Device.cpp">
@@ -266,9 +272,6 @@
     </ClCompile>
     <ClCompile Include="..\source\DX12\Render\Platform\Adapter.cpp">
       <Filter>Source Files\Platform Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\source\DX12\Render\UI\Layer.cpp">
-      <Filter>Source Files\UI Files</Filter>
     </ClCompile>
     <ClCompile Include="..\source\DX12\Render\Platform\D3D12MemAlloc.cpp">
       <Filter>Source Files\Platform Files\MemAlloc Files</Filter>
@@ -413,6 +416,12 @@
     </ClCompile>
     <ClCompile Include="..\source\DX12\imgui-docking\examples\example_win32_directx12\main.cpp">
       <Filter>Source Files\UI Files\ImGui Files\Examples\example_win32_directx12</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\DX12\Render\UI\GuiSystem.cpp">
+      <Filter>Source Files\UI Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\DX12\Render\UI\Widgets\Layout.cpp">
+      <Filter>Source Files\UI Files\Widget Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

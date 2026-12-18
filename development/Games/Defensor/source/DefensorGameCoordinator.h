@@ -27,7 +27,16 @@
 
 namespace defensor::game
 {
-    class DefensorSystemsCoordinator : public yaget::comp::gs::SystemsCoordinator<GameCoordinatorSet, Messaging, Application, ProcessInputSystem, MenuSystem, PlayerSystem, BulletSystem, SquadronSystem, DefensorStagerSystem, ClearInputSystem, FrameStateCollectorSystem>
+    class DefensorSystemsCoordinator : public yaget::comp::gs::SystemsCoordinator<GameCoordinatorSet, Messaging, Application
+        , ProcessInputSystem
+        , MenuSystem
+        , PlayerSystem
+        , BulletSystem
+        , SquadronSystem
+        , DefensorStagerSystem
+        , ClearInputSystem
+        , FrameStateCollectorSystem
+    >
     {
     public:
         DefensorSystemsCoordinator(Messaging& m, Application& app);

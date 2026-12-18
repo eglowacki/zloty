@@ -26,17 +26,17 @@ void defensor::game::ProcessInputSystem::OnUpdate(comp::Id_t id, const time::Gam
     }
 
     const auto& requestedActions = inputComponent->GetValue<comp::db_input::ActionNames>();
-    for (auto element : requestedActions)
+    for (auto actionName : requestedActions)
     {
-        if (auto it = mActionInputs.find(element); it != mActionInputs.end())
+        if (auto it = mActionInputs.find(actionName); it != mActionInputs.end())
         {
-            // element (requested action) has a record in mActionInputs.
+            // actionName (requested action) has a record in mActionInputs.
             // in this case we need store that info on inputComponent,
             // which allows other components/systems to query for "player"
             // actions
-            inputComponent->mTriggeredAction[element] = it->second;
+            inputComponent->mTriggeredAction[actionName] = it->second;
 
-            //YLOG_INFO("REND", "============ Input Component action '%s', flags: '%d' added.", element.c_str(), it->second.mFlags);
+            YLOG_INFO("REND", "============ Input Component action '%s', flags: '%d' added. WARN", actionName.c_str(), it->second.mFlags);
         }
     }
 }
@@ -46,7 +46,7 @@ void defensor::game::ProcessInputSystem::OnUpdate(comp::Id_t id, const time::Gam
 void defensor::game::ProcessInputSystem::SaveAction(const std::string& actionName, uint64_t timeStamp, int32_t mouseX, int32_t mouseY, uint32_t flags)
 {
     mActionInputs[actionName] = {actionName, timeStamp, mouseX, mouseY, flags};
-    //YLOG_INFO("REND", "============ Added Action Name: '%s'.", actionName.c_str());
+    YLOG_INFO("REND", "============ Added Action Name: '%s'. WARN", actionName.c_str());
 }
 
 

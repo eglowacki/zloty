@@ -16,8 +16,6 @@ extern "C" { __declspec(dllexport) extern const char* D3D12SDKPath = ".\\D3D12\\
 //-------------------------------------------------------------------------------------------------
 defensor::render::RenderSystem::RenderSystem(Messaging& messaging, Application& app, RenderCoordinatorSet& coordinatorSet)
     : RenderSystemApp("RenderSystem", messaging, app, [this](auto&&... params) { OnUpdate(params...); }, coordinatorSet, false)
-    , mColorInterpolator({ 0.4f, 0.6f, 0.9f, 1.0f }, { 0.6f, 0.9f, 0.4f, 1.0f })
-    , mMatrixInterpolator(0.0f, 1.0f)
     , mScriptMappings(GetCS().ScriptState(), 
         PopulateMap<yaget::script::AssetLoaderScriptMappings>(io::VirtualTransportSystem::Section("=Settings@AssetLoaderScriptMappings"), mApp.VTS()), 
         { GetCS().ScriptState(), mApp.VTS() })
@@ -152,4 +150,6 @@ void defensor::render::RenderSystem::PreloadAssets()
     //auto environmentResult = script::ParseEnvironment(*mScriptMappings.mScriptState, "yaget.render");
     //environmentResult;
     SetTickEnabled(true);
+
+    // NOTE(eg) How do I get to SystemCoordinator to extract a specific GameSystem?
 }

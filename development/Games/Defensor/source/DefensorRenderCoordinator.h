@@ -24,7 +24,7 @@
 
 namespace defensor::render
 {
-    class DefensorSystemsCoordinator : public yaget::comp::gs::SystemsCoordinator<RenderCoordinatorSet, Messaging, Application, FrameStateGatherSystem, RenderSystem, FrameStateClearSystem>
+    class DefensorSystemsCoordinator : public yaget::comp::gs::SystemsCoordinator<RenderCoordinatorSet, Messaging, Application, FrameStateGatherSystem, GuiSystem, RenderSystem, FrameStateClearSystem>
     {
      public:
         DefensorSystemsCoordinator(Messaging& m, yaget::Application& app);

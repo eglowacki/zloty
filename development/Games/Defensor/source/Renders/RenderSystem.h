@@ -50,19 +50,12 @@ namespace defensor::render
         void OnUpdate(comp::Id_t id, const time::GameClock& gameClock, metrics::Channel& channel, const SceneComponent* sceneComponent);
         void PreloadAssets();
 
-        math3d::Interpolator<colors::Color> mColorInterpolator;
-        math3d::Interpolator<float> mMatrixInterpolator;
         yaget::script::ScriptMappings mScriptMappings;
 
         using LevelPipelineContext = std::unique_ptr<yaget::render::PipelineContext>;
         LevelPipelineContext mPipelineContext;
         std::mutex mPipelineContextMutex;
-
-        io::Tag mSwapChainRenderTargetTag{ .mName = "SwapChainRenderTarget", .mGuid = NewGuid() };
-        io::Tag mSceneRenderTargetTag{ .mName = "SceneRenderTarget", .mGuid = NewGuid() };
-
         mt::JobPool mAssetPreloader{ "AssetPreloader", 1, mt::JobPool::Behaviour::StartAsRun, true };
-
         yaget::render::commands::RenderPassState mCurrentRenderPassState;
 
         FrameRateCalculator mFrameRateCalculator;
