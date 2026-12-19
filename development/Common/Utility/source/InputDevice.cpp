@@ -367,11 +367,11 @@ void input::InputDevice::LoadConfigFiles(io::VirtualTransportSystem& vts)
 
     for (const auto& config : checkedAsset)
     {
-        YLOG_INFO("INPT", "Current file: '%s' being processed. combineBindings value: '%s'.", config->mTag.ResolveVTS().c_str(), combinedBindings.dump().c_str());
+        YLOG_INFO("INPT", "Current file: '%s' being processed. combineBindings value: '%s'.", config->mTag.ResolveVTS().c_str(), json::PrettyPrint(combinedBindings).c_str());
         combinedBindings.merge_patch(config->root);
     }
 
-    YLOG_INFO("INPT", "CombineBindings value: '%s'.", combinedBindings.dump().c_str());
+    YLOG_INFO("INPT", "Final CombineBindings value: '%s'.", json::PrettyPrint(combinedBindings).c_str());
 
     const nlohmann::json& root = combinedBindings;
 
@@ -500,8 +500,9 @@ uint32_t input::InputDevice::Tick(const time::GameClock& gameClock, const metric
             }
         }
 
-        // we also need to add/synthetise inputs in between down and up state
+        // we also need to add/synthesise inputs in between down and up state
         inputsToProcess.push_range(mInputRipeater);
+        mInputRipeater.clear();
     }
 
     uint32_t numMessages = 0;
