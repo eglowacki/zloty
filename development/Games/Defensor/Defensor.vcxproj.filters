@@ -62,6 +62,9 @@
     <Filter Include="Data Files\Cameras">
       <UniqueIdentifier>{eed1a2ec-c67d-40e6-a2a1-0b7ad20152ad}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Data Files\UI">
+      <UniqueIdentifier>{fbc51d0b-736c-4d40-9b0c-78af9e3aa7e7}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="source\Main.cpp">
@@ -301,6 +304,9 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="data\FramePasses\MainMenu.lua">
       <Filter>Data Files\FramePasses</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\UI\MainMenuScreen.lua">
+      <Filter>Data Files\UI</Filter>
     </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>

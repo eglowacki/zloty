@@ -210,6 +210,15 @@
                         "ReadOnly": true,
                         "Recursive": true
                     }
+                },
+                {
+                    "UI": {
+                        "Converters": "LUA",
+                        "Filters": [ "*.lua" ],
+                        "Path": [ "$(DataFolder)/Data/UI" ],
+                        "ReadOnly": true,
+                        "Recursive": true
+                    }
                 }
             ],
             "WindowOptions": "UserOptions@WindowConfiguration",

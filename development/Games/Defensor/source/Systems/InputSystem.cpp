@@ -46,7 +46,7 @@ void defensor::game::ProcessInputSystem::OnUpdate(comp::Id_t id, const time::Gam
 void defensor::game::ProcessInputSystem::SaveAction(const std::string& actionName, uint64_t timeStamp, int32_t mouseX, int32_t mouseY, uint32_t flags)
 {
     mActionInputs[actionName] = {actionName, timeStamp, mouseX, mouseY, flags};
-    YLOG_INFO("REND", "============ Added Action Name: '%s'. WARN", actionName.c_str());
+    //YLOG_INFO("REND", "============ Added Action Name: '%s'. WARN", actionName.c_str());
 }
 
 

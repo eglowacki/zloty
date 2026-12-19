@@ -9,17 +9,16 @@ defensor::game::MenuSystem::MenuSystem(Messaging& messaging, Application& app, G
 
 
 //-------------------------------------------------------------------------------------------------
-void defensor::game::MenuSystem::OnUpdate(yaget::comp::Id_t id, const yaget::time::GameClock& gameClock, yaget::metrics::Channel& channel, yaget::comp::MenuComponent* menuComponent, comp::InputComponent* /*inputComponent*/, comp::ScriptComponent* scriptComponent)
+void defensor::game::MenuSystem::OnUpdate(yaget::comp::Id_t id, const yaget::time::GameClock& gameClock, yaget::metrics::Channel& channel, yaget::comp::MenuComponent* /*menuComponent*/, comp::InputComponent* inputComponent, comp::ScriptComponent* scriptComponent)
 {
     id; gameClock; channel;
-    for (auto& [name, triggered] : menuComponent->mInputQueue)
-    {
-        if (triggered)
-        {
-            YLOG_DEBUG("DEF", "------------------------------------ Action: '%s' triggered.", name.c_str());
+    scriptComponent;
 
-            scriptComponent->Execute();
-            triggered = false;
+    if (!inputComponent->mTriggeredAction.empty())
+    {
+        for (const auto& val : inputComponent->mTriggeredAction | std::views::values)
+        {
+            YLOG_INFO("DEF", "================================== Action: '%s' triggered. WARN", val.mName.c_str());
         }
     }
 }
