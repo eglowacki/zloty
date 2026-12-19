@@ -51,22 +51,6 @@ namespace yaget::comp
             }
         }
 
-        template<int N, typename To>
-        void RowCopy(To& to, const To& from)
-        {
-            to = from;
-        }
-
-        template<int N, typename To, typename From>
-        void RowCopy(To& to, const From& from)
-        {
-            auto element = std::get<std::tuple_element_t<N - 1, To>>(from);
-            std::get<N - 1>(to) = element;
-            if constexpr (N - 1 > 0)
-            {
-                RowCopy<N - 1, To, From>(to, from);
-            }
-        }
     }
 
     template <typename Tuple>
@@ -100,6 +84,7 @@ namespace yaget::comp
         using FullRow = typename Policy::Row;
 
         static constexpr size_t NumComponents = Policy::NumComponents;
+        static constexpr bool Global = metatypes::requires_global_coordinator<Policy>;
 
         using PatternSet = std::bitset<NumComponents>;
         using Allocators = coordinator_allocator_combine_t<FullRow>;
@@ -203,7 +188,30 @@ namespace yaget::comp
         const Strings mComponentNames = comp::db::GetPolicyRowNames<typename P::Row>();
     };
 
-} // namespace yaget
+    // Copy tuple elements in S (source) to tuple T (target).
+    // It only walks over T (target) elements and copies the element
+    // if S (source) element is non-null
+    template<typename S, typename T, int N = std::tuple_size_v<std::remove_reference_t<T>>>
+    constexpr void tuple_copy(const S& source, T& target)
+    {
+        using TargetElementType = std::tuple_element_t<N - 1, T>;
+
+        if constexpr (meta::element_type_in_tuple_v<TargetElementType, S>)
+        {
+            if (const auto& sourceElement = std::get<TargetElementType>(source))
+            {
+                std::get<N - 1>(target) = sourceElement;
+            }
+        }
+
+        if constexpr (N - 1 > 0)
+        {
+            tuple_copy<S, T, N - 1>(source, target);
+        }
+    }
+
+}
+
 
 template<typename P>
 yaget::comp::Coordinator<P>::~Coordinator()
@@ -247,7 +255,7 @@ T* yaget::comp::Coordinator<P>::AddComponent(comp::Id_t id, Args&&... args)
     std::string coordinatorType;
     std::string expectedId;
 
-    if constexpr (metatypes::requires_global_coordinator<Policy>)
+    if constexpr (Coordinator::Global)
     {
         validComponentToAdd = id == comp::GLOBAL_ID_MARKER;
         coordinatorType = "global";
@@ -304,6 +312,32 @@ template<typename P>
 template<typename T>
 bool yaget::comp::Coordinator<P>::RemoveComponent(comp::Id_t id, T*& component)
 {
+    bool validComponentToRemove = false;
+    std::string coordinatorType;
+    std::string expectedId;
+
+    if constexpr (Coordinator::Global)
+    {
+        validComponentToRemove = id == comp::GLOBAL_ID_MARKER;
+        coordinatorType = "global";
+        expectedId = comp::ItemId(comp::GLOBAL_ID_MARKER).ToString();
+
+    }
+    else
+    {
+        validComponentToRemove = id != comp::GLOBAL_ID_MARKER;
+        coordinatorType = "local";
+        expectedId = "any valid";
+    }
+
+    error_handlers::ThrowOnCheck(validComponentToRemove, std::format("Only {} components can be added to the {} coordinator. New component '{}' id is: '{}:{}', expected Id: '{}'",
+        coordinatorType,
+        coordinatorType,
+        typeid(T).name(),
+        comp::ItemId(id).ToString(),
+        id,
+        expectedId));
+
     YAGET_ASSERT(component, "Component parameter of type: '%s' is nullptr.", typeid(T).name());
     YAGET_ASSERT(mItems.contains(id), "Item id: '%d' of type: '%s' does not exist in collection.", id, typeid(T).name());
 
@@ -403,7 +437,7 @@ typename R::Row yaget::comp::Coordinator<P>::FindItem(comp::Id_t id) const
         static_assert(numComponents <= std::tuple_size_v<std::remove_reference_t<FullRow>>, "Number of user requested components must be no larger then actual item components.");
 
         FullRow itemComponents = FindItem(id);
-        internal::RowCopy<numComponents, typename R::Row, FullRow>(requestedComponents, itemComponents);
+        tuple_copy(itemComponents, requestedComponents);
 
         return requestedComponents;
     }
