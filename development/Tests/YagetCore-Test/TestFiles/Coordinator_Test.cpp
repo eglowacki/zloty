@@ -353,3 +353,22 @@ TEST_F(Coordinator, Runtime)
     int z = 0;
     z;
 }
+
+TEST_F(Coordinator, GlobalLocal)
+{
+    using namespace yaget;
+
+    using LocalItemRow = comp::RowPolicy<comp::LocationComponent*>;
+    using LocalItemCoordinator = comp::Coordinator<LocalItemRow>;
+    LocalItemCoordinator localCoordinator;
+
+    using GlobalItemRow = comp::GlobalRowPolicy<comp::PhysicsComponent*>;
+    using GlobalItemCoordinator = comp::Coordinator<GlobalItemRow>;
+    GlobalItemCoordinator globalCoordinator;
+
+    IdGameCache idGameCache(nullptr);
+    const comp::Id_t itemId_10 = idspace::get_burnable(idGameCache);
+
+    localCoordinator.AddComponent<comp::LocationComponent>(itemId_10, math3d::Vector3(1, 2, 3), math3d::Quaternion(1, 2, 3, 1));
+
+}
