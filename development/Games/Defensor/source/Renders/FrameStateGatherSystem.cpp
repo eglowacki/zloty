@@ -95,6 +95,8 @@ void defensor::render::FrameStateGatherSystem::OnUpdate(comp::Id_t id, const tim
                         break;
 
                     }
+                case items::AssetType::UI:
+                    break;
                 default:
                     YAGET_ASSERT(false, "Need to implement Entity handling for type: '%s'.", conv::ToString(fieldState->mAssetType).c_str());
                     break;

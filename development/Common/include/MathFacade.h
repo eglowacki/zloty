@@ -108,6 +108,7 @@ namespace yaget::math
     {
         Box() = default;// : mMin(std::numeric_limits<float>::max()), mMax(std::numeric_limits<float>::lowest()) {}
         Box(float v) : mMin(v), mMax(v) {}
+        Box(const math3d::Vector3& min, const math3d::Vector3& max) : mMin(min), mMax(max) {}
 
         math3d::Vector3 mMin = math3d::Vector3(std::numeric_limits<float>::max());
         math3d::Vector3 mMax = math3d::Vector3(std::numeric_limits<float>::lowest());
@@ -143,6 +144,11 @@ namespace yaget::math
         {
             static Box zeroBox(0);
             return zeroBox;
+        }
+        static Box One()
+        {
+            static Box box(math3d::Vector3::Zero, math3d::Vector3::One);
+            return box;
         }
     };
 

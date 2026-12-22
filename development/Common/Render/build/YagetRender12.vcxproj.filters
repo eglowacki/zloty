@@ -86,9 +86,6 @@
     <Filter Include="Source Files\UI Files\ImGui Files\misc\simgle_file">
       <UniqueIdentifier>{e9afb32f-1de3-4883-93e6-0f24c3924259}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source Files\UI Files\Widget Files">
-      <UniqueIdentifier>{8ebcac2f-4a99-4968-8169-7b08fdbb6f18}</UniqueIdentifier>
-    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\include\DX12\Render\Device.h">
@@ -253,9 +250,6 @@
     <ClInclude Include="..\include\DX12\Render\UI\GuiSystem.h">
       <Filter>Source Files\UI Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\include\DX12\Render\UI\Widgets\Layout.h">
-      <Filter>Source Files\UI Files\Widget Files</Filter>
-    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\source\DX12\Render\Device.cpp">
@@ -419,9 +413,6 @@
     </ClCompile>
     <ClCompile Include="..\source\DX12\Render\UI\GuiSystem.cpp">
       <Filter>Source Files\UI Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\source\DX12\Render\UI\Widgets\Layout.cpp">
-      <Filter>Source Files\UI Files\Widget Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

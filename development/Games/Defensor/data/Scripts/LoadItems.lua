@@ -31,6 +31,7 @@ yaget.AddStageItems('Main Menu', { itemId })
 itemId = yaget.NewItemId()
 yaget.NameComponent(itemId, 'Main Menu Screen')
 yaget.InputComponent(itemId, {'Next Menu Item', 'Previous Menu Item', 'Select Menu Item'})
+yaget.MenuScreenComponent(itemId, {'Main Menu Options'})
 yaget.ScriptComponent(itemId, 'Main Menu', 'UI@MainMenuScreen')
 yaget.AddStageItems('Main Menu', { itemId })
 

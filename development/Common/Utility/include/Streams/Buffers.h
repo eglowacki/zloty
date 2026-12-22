@@ -43,6 +43,9 @@ namespace yaget::io
         BufferView(uint8_t* data, size_t size)
             : std::pair<uint8_t*, size_t>(data, size)
         {}
+        BufferView(const Buffer& buffer)
+            : std::pair<uint8_t*, size_t>(buffer.first.get(), buffer.second)
+        {}
     };
 
 
@@ -204,7 +207,16 @@ namespace yaget::io
         bool operator<(const MessagingBuffer& other) const
         {
             return size_data(mBuffer) < size_data(other.mBuffer);
-        };
+        }
+
+
+        const char* ReadText(size_t size) const
+        {
+            auto result = GetPtr<const char>();
+            mReadOffset += size;
+
+            return result;
+        }
 
         template <typename T>
         T* GetPtr(size_t offset)
@@ -212,7 +224,7 @@ namespace yaget::io
             uint8_t* bufferData = cast_data<uint8_t>(mBuffer);
             bufferData += offset;
 
-            auto result = cast_data_to_ptr<T>(bufferData);
+            auto result = cast_data<T>(bufferData);
             return result;
         }
 
@@ -247,11 +259,27 @@ namespace yaget::io
             return result;
         }
 
+        uint8_t* GetNextState(size_t chunkSize)
+        {
+            auto result = GetPtr<uint8_t>(mReadOffset);
+            mReadOffset += chunkSize;
+
+            return result;
+        }
+
         template <typename T>
         const T* GetNextState() const
         {
             auto result = GetPtr<T>(mReadOffset);
             mReadOffset += sizeof(T);
+
+            return result;
+        }
+
+        const uint8_t* GetNextState(size_t chunkSize) const
+        {
+            auto result = GetPtr<uint8_t>(mReadOffset);
+            mReadOffset += chunkSize;
 
             return result;
         }
@@ -292,6 +320,13 @@ namespace yaget::io
             mWriteOffset += Serialize(dataChunk, cast_to_view(mBuffer, mWriteOffset));
         }
 
+        void WriteText(const char* textSource, size_t maxTextSize)
+        {
+            [[maybe_unused]] auto result = strncpy_s(cast_data<char>(mBuffer) + mWriteOffset, maxTextSize, textSource, _TRUNCATE);
+            YLOG_CERROR("COMP", result == 0, std::format("Failed to copy text: '{}' into EntityState. Error code is: '{}'", textSource, result).c_str());
+
+            mWriteOffset += maxTextSize;
+        }
 
         // This does not shrink actual memory, but simply set the size of the buffer
         // to where the last write was

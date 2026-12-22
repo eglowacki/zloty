@@ -46,7 +46,8 @@ namespace defensor::render::items
         Default,
         Text,
         RenderPass,
-        Camera
+        Camera,
+        UI
     };
 
 

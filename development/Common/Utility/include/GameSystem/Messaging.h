@@ -19,7 +19,7 @@
 
 namespace yaget::comp::gs
 {
-    // NOTE(eg) it seems that we do not use this anymore
+    // This is used by tests
     template <typename P>
     class Messaging
     {
