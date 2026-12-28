@@ -117,4 +117,10 @@ namespace defensor::render::items
 
         return userDataState;
     }
+
+    using UserDataState1024_t =  UserDataState_t<ValidFields::User, 1024>;
+
+    using MatrixGuiUserDataState1024_t =  UserDataState_t<ValidFields::Matrix | ValidFields::AssetGuid, 1024>;
+    //using UserDataState1024_t =  UserDataState_t<ValidFields::User, 1024>;
+
 }

@@ -140,6 +140,8 @@ namespace yaget::math
             return mMin + math3d::Vector3(GetSize() / 2.0f);
         }
 
+        auto operator<=>(const Box&) const = default;
+
         static Box Zero()
         {
             static Box zeroBox(0);

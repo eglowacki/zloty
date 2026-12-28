@@ -52,7 +52,7 @@ namespace
         auto fieldBits = conv::EnumBitsToString<ValidFields>(fields, "ValidFields");
 
         strings.emplace_back(std::format("{}template <size_t Size, size_t U>", ci));
-        strings.emplace_back(std::format("{}struct State<{} | ValidFields::User, Size, U>", ci, fieldBits));
+        strings.emplace_back(std::format("{}struct State<{}, Size, U>", ci, fieldBits));
         strings.emplace_back(std::format("{}{{", ci));
         ci = GetIndent(indent+1);
         strings.emplace_back(std::format("{}constexpr static size_t DataSize{{ Size }};", ci, fieldBits));
@@ -116,7 +116,7 @@ namespace
         strings.emplace_back("");
         strings.emplace_back(std::format("{}uint8_t mUserData[Size]{{}};", ci));
         strings.emplace_back("");
-        strings.emplace_back(std::format("{}io::BufferView UserData() {{ return io::BufferView{{ mUserData, U }}; }}", ci));
+        strings.emplace_back(std::format("{}io::BufferView UserData() const {{ return io::BufferView{{ mUserData, U }}; }}", ci));
     }
 
     void WriteStructEnd(yaget::Strings& strings, size_t indent = 0)

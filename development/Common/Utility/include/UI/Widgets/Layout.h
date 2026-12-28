@@ -17,6 +17,11 @@
 #include "YagetCore.h"
 
 
+namespace yaget::io
+{
+    struct MessagingBuffer;
+}
+
 namespace yaget::ui
 {
     namespace widgets
@@ -42,7 +47,13 @@ namespace yaget::ui
             static constexpr size_t Sizeof = NameSizeof + BoxSizeof + NumSizeof;
 
             math3d::Vector3 GetSize() const { return mBox.GetSize(); }
+
+            auto operator<=>(const Container&) const = default;
         };
+
+
+        void Serialize(const Container& container, yaget::io::MessagingBuffer& messaging);
+        void Deserialize(Container& container, const yaget::io::MessagingBuffer& messaging);
 
         struct Layout
         {

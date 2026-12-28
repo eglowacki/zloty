@@ -185,10 +185,18 @@ namespace yaget::io
 
 
     //! Helper to copy content from source buffer into destination buffer at a given offset
-    inline Buffer CopyBuffer(const Buffer& source, Buffer& destination, size_t offset)
+    inline void CopyBuffer(const BufferView& source, BufferView& destination, size_t offset)
     {
         YAGET_ASSERT(size_data(destination) >= size_data(source), "Destination buffer is smaller than source buffer during copy operation.");
         std::memcpy(cast_data<char>(destination) + offset, cast_data<const char>(source), size_data(source));
+    }
+
+    //! Helper to copy content from source buffer into destination buffer at a given offset
+    inline Buffer CopyBuffer(const Buffer& source, Buffer& destination, size_t offset)
+    {
+        const BufferView s = cast_to_view(source);
+        BufferView d = cast_to_view(destination);
+        CopyBuffer(s, d, offset);
         return destination;
     }
 
@@ -198,6 +206,11 @@ namespace yaget::io
     {
         MessagingBuffer(size_t bufferSize = 0)
             : mBuffer(CreateBuffer(bufferSize))
+        {
+        }
+
+        MessagingBuffer(const BufferView& bufferView)
+            : mBuffer(CreateBuffer(cast_data<const uint8_t>(bufferView),size_data(bufferView) ))
         {
         }
 

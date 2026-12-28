@@ -480,7 +480,7 @@ yaget::render::GeometriesResources::Geometries yaget::render::GeometriesResource
             }
             else
             {
-                YAGET_ASSERT(false, "Geometry: '%s' Vertex Format: '%s' is not handled!!!", yaget::conv::ToString(tag).c_str(), conv::ToString(vertexFormat).c_str());
+                YAGET_ASSERT(false, "Geometry: '%s' Vertex Format: '%s' is not handled!!!", conv::ToString(tag).c_str(), conv::ToString(vertexFormat).c_str());
             }
 
             auto useGpuUpload = header->mUpdateType == render::geom::Header::UpdateType::GpuUpload;
@@ -561,12 +561,13 @@ bool yaget::render::GeometriesResources::UpdateResourceData(const io::Tag& tag, 
 
         if (auto geometryData = FindGeometryData(tag); geometryData.mHeader.IsValid() && dataLayout.mHeader->mUpdateType == geom::Header::UpdateType::CpuUpload)
         {
-            const bool sameVertexFormat = geometryData.mHeader.mVertexFormatSize == dataLayout.mHeader->mVertexFormatSize;
-            const bool verticesSizeFits = geometryData.mHeader.mNumVertices >= dataLayout.mHeader->mNumVertices;
-            const bool sameIndexFormat = geometryData.mHeader.mIndexFormatSize == dataLayout.mHeader->mIndexFormatSize;
-            const bool indicesSizeFits = geometryData.mHeader.mNumIndices >= dataLayout.mHeader->mNumIndices;
+            auto descVertex = geometryData.mVerticesResource ? geometryData.mVerticesResource->GetDesc() : D3D12_RESOURCE_DESC{};
+            auto descIndex = geometryData.mIndicesResource ? geometryData.mIndicesResource->GetDesc() : D3D12_RESOURCE_DESC{};
 
-            if (sameVertexFormat && verticesSizeFits && sameIndexFormat && indicesSizeFits)
+            auto verticesFit = descVertex.Width >= dataLayout.mHeader->VertexBufferSize(); 
+            auto indicesFit = descIndex.Width >= dataLayout.mHeader->IndexBufferSize(); 
+
+            if (verticesFit && indicesFit)
             {
                 UpdateResourceBuffer(geometryData.mVerticesResource, dataLayout.mVertices, dataLayout.mHeader->VertexBufferSize());
                 UpdateResourceBuffer(geometryData.mIndicesResource, dataLayout.mIndices, dataLayout.mHeader->IndexBufferSize());

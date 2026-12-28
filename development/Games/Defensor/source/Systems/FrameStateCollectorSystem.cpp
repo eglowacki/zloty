@@ -47,11 +47,13 @@ namespace
                     ResolveAssetTag<comp::db_render_pass::Section>(assetComponent, app.VTS());
                 }
 
-                auto entityState = callback(itemId, row);
-
-                ++(currentFrameState->mNumEntities);
-                currentFrameState->AssureWriteSize(sizeof(entityState));
-                currentFrameState->WriteDataChunk(&entityState, sizeof(entityState));
+                auto [result, entityState] = callback(itemId, row);
+                if (result)
+                {
+                    ++(currentFrameState->mNumEntities);
+                    currentFrameState->AssureWriteSize(sizeof(entityState));
+                    currentFrameState->WriteDataChunk(&entityState, sizeof(entityState));
+                }
 
                 return true;
             });
@@ -82,50 +84,6 @@ namespace
         memcpy(entityState.mAssetGuid, assetComponent->mAssetTag.mGuid.bytes().data(), guidSize);
     }
 
-    //void SetName(const std::string& fromName, char* toName, size_t toSize)
-    //{
-    //    [[maybe_unused]] auto result = strncpy_s(toName, toSize, fromName.c_str(), _TRUNCATE);
-    //    YLOG_CERROR("COMP", result == 0, std::format("Failed to copy name: '{}' into EntityState. Error code is: '{}'", fromName, result).c_str());
-    //}
-
-    void Serialize(const yaget::ui::widgets::Container& container, yaget::io::MessagingBuffer& messaging)
-    {
-        using namespace yaget;
-
-        constexpr auto containerSize = ui::widgets::Container::Sizeof;
-        messaging.AssureWriteSize(containerSize);
-
-        messaging.WriteText(container.mDebugName.c_str(), 32);
-        messaging.WriteDataChunk(&container.mBox, sizeof(container.mBox));
-
-        auto numChildren = container.mChildren.size();
-        messaging.WriteDataChunk(&numChildren, sizeof(numChildren));
-        for (const auto& child : container.mChildren)
-        {
-            Serialize(child, messaging);
-        }
-    }
-
-
-    void Deserialize(yaget::ui::widgets::Container& container, const yaget::io::MessagingBuffer& messaging)
-    {
-        using namespace yaget;
-
-        if (io::size_data(messaging.mBuffer) >= ui::widgets::Container::Sizeof)
-        {
-            container.mDebugName = messaging.ReadText(ui::widgets::Container::NameSizeof);
-            container.mBox = *messaging.GetNextState<math::Box>();
-
-            auto numChildren = *messaging.GetNextState<size_t>();
-            for (auto i = 0; i < numChildren; ++i)
-            {
-                container.mChildren.push_back({});
-                Deserialize(container.mChildren.back(), messaging);
-            }
-        }
-    }
-
-
 }
 
 
@@ -146,6 +104,7 @@ void defensor::game::FrameStateCollectorSystem::OnUpdate(comp::Id_t id, const ti
         //----------------------------------------------------------------------------------------------------------------------------------
         // (ValidFields::Matrix | ValidFields::AssetGuid) comp::LocationComponent3, comp::MaterialComponent
         ProcessComponents<CoordinatorSet, comp::LocationComponent3, comp::MaterialComponent>(mApp, currentFrameState, GetCS(), [](comp::Id_t itemId, const auto& row)
+            -> std::tuple<bool, render::items::RenderableState>
         {
             auto& [locationComponent, materialComponent] = row;
 
@@ -154,24 +113,26 @@ void defensor::game::FrameStateCollectorSystem::OnUpdate(comp::Id_t id, const ti
             ExtractMatrix(locationComponent, entityState);
             ExtractGuid(materialComponent, entityState);
 
-            return entityState;
+            return { true, entityState };
         });
 
         //----------------------------------------------------------------------------------------------------------------------------------
         // (ValidFields::Matrix) comp::LocationComponent3, comp::TextComponent
         ProcessComponents<CoordinatorSet, comp::LocationComponent3, comp::TextComponent>(mApp, currentFrameState, GetCS(), [](comp::Id_t itemId, const auto& row)
+            -> std::tuple<bool, render::items::TextState>
         {
             auto& [locationComponent, textComponent] = row;
             
             render::items::TextState entityState{ .mId = comp::StripQualifiers(itemId), .mAssetType = render::items::AssetType::Text };
             ExtractMatrix(locationComponent, entityState);
 
-            return entityState;
+            return { true, entityState };
         });
 
         //----------------------------------------------------------------------------------------------------------------------------------
         // (ValidFields::Matrix | ValidFields::Name) comp::CameraComponent
         ProcessComponents<CoordinatorSet, comp::CameraComponent>(mApp, currentFrameState, GetCS(), [](comp::Id_t itemId, const auto& row)
+            -> std::tuple<bool, render::items::CameraState>
         {
             auto& [cameraComponent] = row;
             
@@ -180,86 +141,47 @@ void defensor::game::FrameStateCollectorSystem::OnUpdate(comp::Id_t id, const ti
             ExtractMatrix(cameraComponent, entityState);
             entityState.SetName(cameraComponent->template GetValue<yaget::comp::db_camera::Name>());
 
-            return entityState;
+            return { true, entityState };
         });
 
         //----------------------------------------------------------------------------------------------------------------------------------
         // (ValidFields::AssetGuid) comp::RenderPassComponent
         ProcessComponents<CoordinatorSet, comp::RenderPassComponent>(mApp, currentFrameState, GetCS(), [](comp::Id_t itemId, const auto& row)
+            -> std::tuple<bool, render::items::RenderPassState>
         {
             auto& [renderPassComponent] = row;
 
             render::items::RenderPassState entityState{ .mId = comp::StripQualifiers(itemId), .mAssetType = render::items::AssetType::RenderPass };
             ExtractGuid(renderPassComponent, entityState);
 
-            return entityState;
+            return { true, entityState };
         });
 
         //----------------------------------------------------------------------------------------------------------------------------------
         // (ValidFields::UserData) comp::MenuScreenComponent
         ProcessComponents<CoordinatorSet, comp::MenuScreenComponent>(mApp, currentFrameState, GetCS(), [](comp::Id_t itemId, const auto& row)
+            -> std::tuple<bool, render::items::UserDataState1024_t>
         {
             auto& [menuScreenComponent] = row;
             io::MessagingBuffer messaging;
 
             if (auto rootContainer = std::move(menuScreenComponent->mRootContainer))
             {
-                Serialize(*rootContainer, messaging);
+                ui::widgets::Serialize(*rootContainer, messaging);
 
                 messaging.Shrink();
                 auto size = io::size_data(messaging.mBuffer);
                 size;
 
-                //if (size < 16)
-                //{
-                //    auto entityState = render::items::UserDataState<render::items::ValidFields::User, 16>(itemId, render::items::AssetType::UI);
-                //    std::memcpy(entityState.mUserData, cast_data<const char>(messaging.mBuffer), size_data(messaging.mBuffer));
-                //    return entityState;
-                //}
-                //else if (size < 32)
-                //{
-                //    auto entityState = render::items::UserDataState<render::items::ValidFields::User, 32>(itemId, render::items::AssetType::UI);
-                //    std::memcpy(entityState.mUserData, cast_data<const char>(messaging.mBuffer), size_data(messaging.mBuffer));
-                //    return entityState;
-                //}
-                //else if (size < 64)
-                //{
-                //    auto entityState = render::items::UserDataState<render::items::ValidFields::User, 64>(itemId, render::items::AssetType::UI);
-                //    std::memcpy(entityState.mUserData, cast_data<const char>(messaging.mBuffer), size_data(messaging.mBuffer));
-                //    return entityState;
-                //}
-                //else if (size < 128)
-                //{
-                //    auto entityState = render::items::UserDataState<render::items::ValidFields::User, 128>(itemId, render::items::AssetType::UI);
-                //    std::memcpy(entityState.mUserData, cast_data<const char>(messaging.mBuffer), size_data(messaging.mBuffer));
-                //    return entityState;
-                //}
-                //else if (size < 512)
-                //{
-                //    auto entityState = render::items::UserDataState<render::items::ValidFields::User, 512>(itemId, render::items::AssetType::UI);
-                //    std::memcpy(entityState.mUserData, cast_data<const char>(messaging.mBuffer), size_data(messaging.mBuffer));
-                //    return entityState;
-                //}
-                //else if (size < 1024)
-                //{
-                //    auto entityState = render::items::UserDataState<render::items::ValidFields::User, 1024>(itemId, render::items::AssetType::UI);
-                //    std::memcpy(entityState.mUserData, cast_data<const char>(messaging.mBuffer), size_data(messaging.mBuffer));
-                //    return entityState;
-                //}
+                auto entityState = UserDataState<render::items::ValidFields::User, 1024>(itemId, render::items::AssetType::UI);
+                auto viewBuffer = entityState.UserData();
+                io::CopyBuffer(io::cast_to_view(messaging.mBuffer), viewBuffer, 0);
+                return { true, entityState };
+
             }
 
-            //messaging.Clear();
-            //ui::widgets::Container copyContainer;
-            //Deserialize(copyContainer, messaging);
-
-            //render::items::RenderPassState entityState{ .mId = comp::StripQualifiers(itemId), .mAssetType = render::items::AssetType::RenderPass };
-            //ExtractGuid(renderPassComponent, entityState);
-
-            auto entityState = render::items::UserDataState<render::items::ValidFields::User, 512>(itemId, render::items::AssetType::UI);
-
-            return entityState;
+            return { false, render::items::UserDataState1024_t{} };
         });
-
 
         mEntitiesUsedMemory = io::size_data(currentFrameState->mBuffer);
         mMessaging.SetPayload(currentFrameState);

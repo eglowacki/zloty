@@ -1,5 +1,9 @@
 ﻿#include "Renders/FrameStateGatherSystem.h"
+
+#include <VertexTypes.h>
+
 #include "DefensorRenderTypes.h"
+#include "Render/Pipeline/RenderGeometries.h"
 
 
 namespace
@@ -31,6 +35,51 @@ namespace
         target->mBufferKeys = source->mBufferKeys;
         target->mCameras = source->mCameras;
     }
+
+
+                            //std::vector<uint32_t> indices;
+                           // std::vector<DirectX::VertexPosition> vertices;
+
+    void GenerateGeometryBuffer(const yaget::ui::widgets::Container* container, std::vector<DirectX::VertexPosition>& vertices, std::vector<uint32_t>& indices, uint32_t& baseIndexOffset)
+    {
+        math3d::Vector3 p0 = container->mBox.mMin;
+        vertices.push_back(p0);
+
+        math3d::Vector3 p1;
+        p1.x = container->mBox.mMin.x;
+        p1.y = container->mBox.mMax.y;
+        p1.z = container->mBox.mMin.z;
+        vertices.push_back(p1);
+
+        math3d::Vector3 p2;
+        p2.x = container->mBox.mMax.x;
+        p2.y = container->mBox.mMax.y;
+        p2.z = container->mBox.mMin.z;
+        vertices.push_back(p2);
+
+        math3d::Vector3 p3;
+        p3.x = container->mBox.mMax.x;
+        p3.y = container->mBox.mMin.y;
+        p3.z = container->mBox.mMin.z;
+        vertices.push_back(p3);
+
+        uint32_t i0 = 0 + baseIndexOffset;
+        uint32_t i1 = 1 + baseIndexOffset;
+        uint32_t i2 = 2 + baseIndexOffset;
+        uint32_t i3 = 0 + baseIndexOffset;
+        uint32_t i4 = 2 + baseIndexOffset;
+        uint32_t i5 = 3 + baseIndexOffset;
+        std::vector ind{ i0, i1, i2, i3, i4, i5 };
+        indices.append_range(ind);
+
+        baseIndexOffset += 6;
+
+        for (const auto& child : container->mChildren)
+        {
+            GenerateGeometryBuffer(&child, vertices, indices, baseIndexOffset);
+        }
+    }
+
 
 }
 
@@ -96,7 +145,40 @@ void defensor::render::FrameStateGatherSystem::OnUpdate(comp::Id_t id, const tim
 
                     }
                 case items::AssetType::UI:
-                    break;
+                    {
+                        auto uiState = payload->GetNextState<items::UserDataState1024_t>();
+
+                        ui::widgets::Container container1, container2;
+                        bool isSame = container1 == container2;
+                        isSame;
+
+                        ui::widgets::Container container;
+                        io::MessagingBuffer messaging(uiState->UserData());
+                        ui::widgets::Deserialize(container, messaging);
+                        if (container != ui::widgets::Container{})
+                        {
+                            std::vector<uint32_t> indices;
+                            std::vector<DirectX::VertexPosition> vertices;
+
+                            uint32_t baseIndexOffset = 0;
+                            auto* currContainer = &container;
+
+                            GenerateGeometryBuffer(currContainer, vertices, indices, baseIndexOffset);
+                            auto vertexFormat = yaget::render::AssetCacheType::VertexPosition;
+                            auto result = yaget::render::SerializeToBuffer(vertexFormat, vertices, indices, yaget::render::geom::Header::UpdateType::CpuUpload);
+                        }
+
+                        //auto* currContainer = &container;
+
+                        //items::RenderableState entityState{ .mId = uiState->mId };
+
+                        //math3d::GetMatrixAsFloats(math3d::Matrix::Identity, entityState.Matrix());
+                        //constexpr auto guidSize = sizeof(Guid::DataBuffer);
+                        //auto assetTag = io::Tag{};
+                        //memcpy(entityState.mAssetGuid, assetTag.mGuid.bytes().data(), guidSize);
+
+                        break;
+                    }
                 default:
                     YAGET_ASSERT(false, "Need to implement Entity handling for type: '%s'.", conv::ToString(fieldState->mAssetType).c_str());
                     break;
