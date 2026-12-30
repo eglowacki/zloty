@@ -16,5 +16,7 @@ function GetScenePass()
 
     scenePass:SetProjection(yaget.render.ProjectionType.OrthographicOffCenter, projectionValues)
 
+    scenePass.RenderSortPass = yaget.render.RenderOrder.Scene
+
     return scenePass
 end

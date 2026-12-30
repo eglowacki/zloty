@@ -298,6 +298,7 @@
     <None Include="..\source\DX12\imgui-docking\misc\debuggers\imgui.natstepfilter" />
     <None Include="..\source\DX12\imgui-docking\misc\debuggers\imgui_lldb.py" />
     <None Include="..\source\DX12\imgui-docking\misc\freetype\README.md" />
+    <None Include="cpp.hint" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="..\source\DX12\imgui-docking\docs\CHANGELOG.txt" />

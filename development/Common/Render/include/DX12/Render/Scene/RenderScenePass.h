@@ -26,6 +26,7 @@ namespace yaget::render::scene
     struct ScenePass
     {
         std::string mName;
+        uint32_t mRenderSortPass{};
         io::Tag mRenderTarget;
         io::Tags mDesignatedSceneItems; 
         bool mColorClear = false;
@@ -37,6 +38,7 @@ namespace yaget::render::scene
     struct ScenePassSetup
     {
         std::string mName;
+        uint32_t mRenderSortPass{};
         std::string mRenderTarget;
         yaget::Strings mDesignatedSceneItems; 
         bool mColorClear = false;
@@ -45,6 +47,7 @@ namespace yaget::render::scene
 
         void SetProjection(ProjectionType type, sol::variadic_args va, sol::this_state s);
 
+        bool operator == (const ScenePassSetup&) const = default;
         auto operator<=>(const ScenePassSetup&) const = default;
     };
 

@@ -25,6 +25,6 @@ namespace sol
 namespace yaget::script
 {
     //----------------------------------------------------------------------------------------------------------------------------------
-    void BindMath(sol::state& luaState, const std::string& luaNamespace);
+    void BindMath(sol::state& scriptState, const std::string& additionalNamespace);
     
 }

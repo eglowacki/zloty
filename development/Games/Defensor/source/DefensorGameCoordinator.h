@@ -39,6 +39,9 @@ namespace defensor::game
     >
     {
     public:
+        using ScriptBinder = std::function<void(sol::state& /*luaState*/, const std::string& /*luaNamespace*/)>;
+        static ScriptBinder ScriptBinders[5];
+
         DefensorSystemsCoordinator(Messaging& m, Application& app);
         ~DefensorSystemsCoordinator() = default;
 

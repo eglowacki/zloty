@@ -4,15 +4,15 @@
 
 
 //----------------------------------------------------------------------------------------------------------------------------------
-void yaget::script::BindMath(sol::state& luaState, const std::string& luaNamespace)
+void yaget::script::BindMath(sol::state& scriptState, const std::string& additionalNamespace)
 {
-    if (luaNamespace.empty())
+    if (additionalNamespace.empty())
     {
-        YLOG_ERROR("LUA", "Invalid namespace: '%s' provided.", luaNamespace.c_str());
+        YLOG_ERROR("LUA", "Invalid namespace: '%s' provided.", additionalNamespace.c_str());
         return;
     }
 
-    auto yaget_lua_env = luaState[luaNamespace].get_or_create<sol::table>();
+    auto yaget_lua_env = scriptState[additionalNamespace].get_or_create<sol::table>();
 
     yaget_lua_env.new_usertype<math3d::Vector2>("Vector2",
         // 3 constructors
@@ -67,7 +67,7 @@ void yaget::script::BindMath(sol::state& luaState, const std::string& luaNamespa
         "Identity", sol::var(std::cref(math3d::Quaternion::Identity)));
 
     yaget_lua_env.new_usertype<colors::Color>("Color",
-        // 3 constructors
+        // 2 constructors
         sol::constructors<colors::Color(),
         colors::Color(float, float, float, float)>(),
         "r", &colors::Color::x,

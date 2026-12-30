@@ -59,12 +59,21 @@ namespace yaget::render::scene
     public:
         static inline uint32_t PassOrderIndependent = 0;
 
+        static constexpr uint32_t RenderPassOrderBackground = 0;
+        static constexpr uint32_t RenderPassOrderScene = 1000;
+        static constexpr uint32_t RenderPassOrderSceneTwo = 2000;
+        static constexpr uint32_t RenderPassOrderSceneThree = 3000;
+        static constexpr uint32_t RenderPassOrderSceneFour = 4000;
+        static constexpr uint32_t RenderPassOrderText = 5000;
+        static constexpr uint32_t RenderPassOrderUI = 6000;
+        static constexpr uint32_t RenderPassOrderSwap = 7000;
+
         struct AssetTags
         {
             io::Tag mMaterialTag;
             io::Tags mGeometriesTags;
             io::Tags mTexturesTags;
-            uint32_t mRenderPassOrder{ PassOrderIndependent };
+            uint32_t mRenderOrder{ PassOrderIndependent };
             AssetCacheType mPsoCacheType{ AssetCacheType::Empty };
         };
 
@@ -79,9 +88,9 @@ namespace yaget::render::scene
             return UpdateData(bufferIndex, constantTypes, reinterpret_cast<const uint8_t*>(&data), sizeof(T), commandType);
         }
 
-        // mRenderPassOrder is upper 32 bits and lower 32 bits
+        // mRenderOrder is upper 32 bits and lower 32 bits
         // are combination of properties, like root, pipeline, constants, geometry data and texture resources.
-        // That means the lower value of mRenderPassOrder will be rendered 'first'
+        // That means the lower value of mRenderOrder will be rendered 'first'
         uint64_t GetRenderOrder() const;
         const AssetTags& GetTags() const;
 
@@ -107,7 +116,7 @@ namespace yaget::render::scene
         yaget::Strings mGeometries;
         yaget::Strings mTextures;
 
-        uint32_t mRenderOrder{ yaget::render::scene::SceneItem::PassOrderIndependent};
+        uint32_t mRenderOrder{ SceneItem::PassOrderIndependent};
 
         auto operator<=>(const SceneItemSetup&) const = default;
     };

@@ -32,7 +32,7 @@ namespace
             .mMaterialTag = vts.GetTag(materialSection),
             .mGeometriesTags = std::move(geometryTags),
             .mTexturesTags = std::move(textureTags),
-            .mRenderPassOrder = sceneItemSetup.mRenderOrder
+            .mRenderOrder = sceneItemSetup.mRenderOrder
         };
 
         return tags;
@@ -50,11 +50,20 @@ namespace
             yaget_lua_env = yaget_lua_env[additionalNamespace].get_or_create<sol::table>();
         }
 
+        yaget_lua_env.new_usertype<render::scene::SceneItem>("RenderOrder",
+            "Background", sol::var(std::cref(render::scene::SceneItem::RenderPassOrderBackground)),
+            "Scene", sol::var(std::cref(render::scene::SceneItem::RenderPassOrderScene)),
+            "Text", sol::var(std::cref(render::scene::SceneItem::RenderPassOrderText)),
+            "UI", sol::var(std::cref(render::scene::SceneItem::RenderPassOrderUI)),
+            "Swap", sol::var(std::cref(render::scene::SceneItem::RenderPassOrderSwap))
+        );
+
         yaget_lua_env.new_usertype<render::scene::SceneItemSetup>("SceneItemSetup",
             "Material", &render::scene::SceneItemSetup::mMaterial,
             "Geometries", &render::scene::SceneItemSetup::mGeometries,
             "Textures", &render::scene::SceneItemSetup::mTextures,
-            "RenderOrder", &render::scene::SceneItemSetup::mRenderOrder);
+            "RenderOrder", &render::scene::SceneItemSetup::mRenderOrder
+        );
     }
 
 
@@ -146,7 +155,7 @@ uint64_t yaget::render::scene::SceneItem::GetRenderOrder() const
     uint64_t order{};
     uint32_t propertiesOrder = 0;
 
-    order = (static_cast<uint64_t>(mTags.mRenderPassOrder) << 32) | propertiesOrder;
+    order = (static_cast<uint64_t>(mTags.mRenderOrder) << 32) | propertiesOrder;
 
     return order;
 }

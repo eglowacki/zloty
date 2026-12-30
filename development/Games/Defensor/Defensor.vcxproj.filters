@@ -65,6 +65,9 @@
     <Filter Include="Data Files\UI">
       <UniqueIdentifier>{fbc51d0b-736c-4d40-9b0c-78af9e3aa7e7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Data Files\Scripts\Debug">
+      <UniqueIdentifier>{27e4583f-984d-411b-af2e-3b873b800324}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="source\Main.cpp">
@@ -307,6 +310,9 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="data\UI\MainMenuScreen.lua">
       <Filter>Data Files\UI</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="data\Scripts\Debug\Print.lua">
+      <Filter>Data Files\Scripts\Debug</Filter>
     </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>

@@ -5,5 +5,7 @@ function GetSceneItem()
     sceneItem.Geometries = { 'Geometry@Rectangle' }
     sceneItem.Textures = { "Images@SpaceBackground" }
 
+    sceneItem.RenderOrder = yaget.render.RenderOrder.Background
+
     return sceneItem
 end

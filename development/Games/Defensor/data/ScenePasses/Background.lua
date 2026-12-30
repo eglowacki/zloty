@@ -7,5 +7,7 @@ function GetScenePass()
     scenePass.ColorClear = true
     scenePass.DepthStencilClear = true
 
+    scenePass.RenderSortPass = yaget.render.RenderOrder.Background
+
     return scenePass
 end

@@ -8,6 +8,7 @@ namespace
         using namespace yaget;
 
         scenePass.mName = scenePassSetup.mName;
+        scenePass.mRenderSortPass = scenePassSetup.mRenderSortPass;
         scenePass.mRenderTarget = vts.GetTag(yaget::io::VirtualTransportSystem::Section{ scenePassSetup.mRenderTarget });
 
         scenePass.mDesignatedSceneItems = scenePassSetup.mDesignatedSceneItems | std::views::transform([&vts](const auto& element)
@@ -43,6 +44,7 @@ namespace
 
         yaget_lua_env.new_usertype<render::scene::ScenePassSetup>("ScenePassSetup",
             "Name", &render::scene::ScenePassSetup::mName,
+            "RenderSortPass", &render::scene::ScenePassSetup::mRenderSortPass,
             "RenderTarget", &render::scene::ScenePassSetup::mRenderTarget,
             "DesignatedSceneItems", &render::scene::ScenePassSetup::mDesignatedSceneItems,
             "ColorClear", &render::scene::ScenePassSetup::mColorClear,

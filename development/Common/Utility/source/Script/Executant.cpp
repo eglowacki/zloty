@@ -142,8 +142,7 @@ bool yaget::script::Run(sol::state& luaState, const std::string& source, const i
     if (!result.valid())
     {
         sol::error err = result;
-        std::string errorString = err.what();
-        YLOG_ERROR("LUA", "Error occurred executing lua script: %s", errorString.c_str());
+        YLOG_ERROR("LUA", "Error occurred executing lua script: %s", err.what());
     }
 
     return result.valid();

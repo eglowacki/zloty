@@ -92,49 +92,49 @@ void yaget::render::BindAssetCache(sol::state& scriptState, const char* addition
         yaget_lua_env = yaget_lua_env[additionalNamespace].get_or_create<sol::table>();
     }
 
-    yaget_lua_env.new_enum<render::AssetCacheType>("AssetCacheType", {
-       { "VertexPosition", render::AssetCacheType::VertexPosition },
-       { "VertexTexture0", render::AssetCacheType::VertexTexture0 },
-       { "VertexTexture1", render::AssetCacheType::VertexTexture1 },
-       { "VertexNormal", render::AssetCacheType::VertexNormal },
-       { "VertexColor", render::AssetCacheType::VertexColor },
+    yaget_lua_env.new_enum<AssetCacheType>("AssetCacheType", {
+       { "VertexPosition", AssetCacheType::VertexPosition },
+       { "VertexTexture0", AssetCacheType::VertexTexture0 },
+       { "VertexTexture1", AssetCacheType::VertexTexture1 },
+       { "VertexNormal", AssetCacheType::VertexNormal },
+       { "VertexColor", AssetCacheType::VertexColor },
 
-       { "PixelColor", render::AssetCacheType::PixelColor },
-       { "PixelTexture0", render::AssetCacheType::PixelTexture0 },
-       { "PixelTexture1", render::AssetCacheType::PixelTexture1 },
+       { "PixelColor", AssetCacheType::PixelColor },
+       { "PixelTexture0", AssetCacheType::PixelTexture0 },
+       { "PixelTexture1", AssetCacheType::PixelTexture1 },
 
-       { "BlendModeOpaque", render::AssetCacheType::BlendModeOpaque },
-       { "BlendModeAlpha", render::AssetCacheType::BlendModeAlpha },
-       { "BlendModeAdditive", render::AssetCacheType::BlendModeAdditive },
-       { "BlendModeNonPremultiplied", render::AssetCacheType::BlendModeNonPremultiplied },
+       { "BlendModeOpaque", AssetCacheType::BlendModeOpaque },
+       { "BlendModeAlpha", AssetCacheType::BlendModeAlpha },
+       { "BlendModeAdditive", AssetCacheType::BlendModeAdditive },
+       { "BlendModeNonPremultiplied", AssetCacheType::BlendModeNonPremultiplied },
 
-       { "RasterizerStateNone", render::AssetCacheType::RasterizerStateNone },
-       { "RasterizerStateClockwise", render::AssetCacheType::RasterizerStateClockwise },
-       { "RasterizerStateCounterClockwise", render::AssetCacheType::RasterizerStateCounterClockwise },
-       { "RasterizerStateWireframe", render::AssetCacheType::RasterizerStateWireframe },
+       { "RasterizerStateNone", AssetCacheType::RasterizerStateNone },
+       { "RasterizerStateClockwise", AssetCacheType::RasterizerStateClockwise },
+       { "RasterizerStateCounterClockwise", AssetCacheType::RasterizerStateCounterClockwise },
+       { "RasterizerStateWireframe", AssetCacheType::RasterizerStateWireframe },
 
-       { "DepthStateNone", render::AssetCacheType::DepthStateNone },
-       { "DepthStateOn", render::AssetCacheType::DepthStateOn },
-       { "DepthStateRead", render::AssetCacheType::DepthStateRead },
-       { "DepthStencilStateOn", render::AssetCacheType::DepthStencilStateOn },
+       { "DepthStateNone", AssetCacheType::DepthStateNone },
+       { "DepthStateOn", AssetCacheType::DepthStateOn },
+       { "DepthStateRead", AssetCacheType::DepthStateRead },
+       { "DepthStencilStateOn", AssetCacheType::DepthStencilStateOn },
 
-       { "TopologyStatePoint", render::AssetCacheType::TopologyStatePoint },
-       { "TopologyStateLine", render::AssetCacheType::TopologyStateLine },
-       { "TopologyStateTriangle", render::AssetCacheType::TopologyStateTriangle },
+       { "TopologyStatePoint", AssetCacheType::TopologyStatePoint },
+       { "TopologyStateLine", AssetCacheType::TopologyStateLine },
+       { "TopologyStateTriangle", AssetCacheType::TopologyStateTriangle },
 
-       { "NumRTVTargetsOne", render::AssetCacheType::NumRTVTargetsOne },
-       { "NumRTVTargetsTwo", render::AssetCacheType::NumRTVTargetsTwo },
-       { "NumRTVTargetsThree", render::AssetCacheType::NumRTVTargetsThree },
-       { "NumRTVTargetsFour", render::AssetCacheType::NumRTVTargetsFour },
+       { "NumRTVTargetsOne", AssetCacheType::NumRTVTargetsOne },
+       { "NumRTVTargetsTwo", AssetCacheType::NumRTVTargetsTwo },
+       { "NumRTVTargetsThree", AssetCacheType::NumRTVTargetsThree },
+       { "NumRTVTargetsFour", AssetCacheType::NumRTVTargetsFour },
 
-       { "RTVFormatRGBA8", render::AssetCacheType::RTVFormatRGBA8 },
-       { "RTVFormatRGBA16F", render::AssetCacheType::RTVFormatRGBA16F },
-       { "RTVFormatRGBA32F", render::AssetCacheType::RTVFormatRGBA32F },
-       { "DSVFormatD24S8", render::AssetCacheType::DSVFormatD24S8 },
-       { "DSVFormatD32F", render::AssetCacheType::DSVFormatD32F },
+       { "RTVFormatRGBA8", AssetCacheType::RTVFormatRGBA8 },
+       { "RTVFormatRGBA16F", AssetCacheType::RTVFormatRGBA16F },
+       { "RTVFormatRGBA32F", AssetCacheType::RTVFormatRGBA32F },
+       { "DSVFormatD24S8", AssetCacheType::DSVFormatD24S8 },
+       { "DSVFormatD32F", AssetCacheType::DSVFormatD32F },
 
-       { "ShaderBuffer", render::AssetCacheType::ShaderBuffer }
-        });
+       { "ShaderBuffer", AssetCacheType::ShaderBuffer }
+    });
 }
 
 

@@ -147,8 +147,14 @@ void defensor::render::RenderSystem::PreloadAssets()
     mPipelineContext->PreloadAssets("");
     //mMessaging.Dispatch(items::StageEvent{ "Main Menu", items::db_stage::BlendOp::Replace }, Messaging::DispatcherType::Logic);
 
-    //auto environmentResult = script::ParseEnvironment(*mScriptMappings.mScriptState, "yaget.render");
-    //environmentResult;
+    io::VirtualTransportSystem::Section section{"Scripts@Debug/Print"};
+    io::SingleBLobLoader<io::LuaAsset> luaLoader(mApp.VTS(), section);
+    if (auto asset = luaLoader.GetAsset(); asset && io::size_data(asset->mBuffer))
+    {
+        const auto& source = asset->mSource;
+        script::Run(*GetCS().ScriptState(), source, asset->mTag, script::ExecuteType::Safe);
+    }
+
     SetTickEnabled(true);
 
     // NOTE(eg) How do I get to SystemCoordinator to extract a specific GameSystem?

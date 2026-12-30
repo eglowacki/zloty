@@ -481,6 +481,7 @@
     <None Include="..\source\DX12\imgui-docking\examples\imgui_examples.sln">
       <Filter>Source Files\UI Files\ImGui Files\Examples</Filter>
     </None>
+    <None Include="cpp.hint" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="..\source\DX12\imgui-docking\docs\CHANGELOG.txt">
