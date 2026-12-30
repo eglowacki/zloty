@@ -57,8 +57,6 @@ namespace yaget::render::scene
     class SceneItem
     {
     public:
-        static inline uint32_t PassOrderIndependent = 0;
-
         static constexpr uint32_t RenderPassOrderBackground = 0;
         static constexpr uint32_t RenderPassOrderScene = 1000;
         static constexpr uint32_t RenderPassOrderSceneTwo = 2000;
@@ -73,7 +71,7 @@ namespace yaget::render::scene
             io::Tag mMaterialTag;
             io::Tags mGeometriesTags;
             io::Tags mTexturesTags;
-            uint32_t mRenderOrder{ PassOrderIndependent };
+            uint32_t mRenderOrder{ RenderPassOrderScene };
             AssetCacheType mPsoCacheType{ AssetCacheType::Empty };
         };
 
@@ -116,7 +114,7 @@ namespace yaget::render::scene
         yaget::Strings mGeometries;
         yaget::Strings mTextures;
 
-        uint32_t mRenderOrder{ SceneItem::PassOrderIndependent};
+        uint32_t mRenderOrder{ SceneItem::RenderPassOrderScene};
 
         auto operator<=>(const SceneItemSetup&) const = default;
     };

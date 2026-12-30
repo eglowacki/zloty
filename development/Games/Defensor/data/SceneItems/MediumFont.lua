@@ -3,7 +3,6 @@ function GetSceneItem()
 
     sceneItem.Material = 'Materials@FontMaterial'
     sceneItem.Geometries = { 'Geometry@MediumFont' }
-
     sceneItem.RenderOrder = yaget.render.RenderOrder.Text
 
     return sceneItem

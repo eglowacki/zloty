@@ -4,7 +4,6 @@ function GetSceneItem()
     sceneItem.Material = 'Materials@ScreenQuadMaterial'
     sceneItem.Geometries = { 'Geometry@Rectangle' }
     sceneItem.Textures = { "RenderTargets@Scene" }
-
     sceneItem.RenderOrder = yaget.render.RenderOrder.Swap
 
     return sceneItem

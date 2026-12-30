@@ -4,7 +4,7 @@ function GetSceneItem()
     sceneItem.Material = 'Materials@DefensorBulletMaterial'
     sceneItem.Geometries = { 'Geometry@Defensor-Bullet' }
     sceneItem.Textures = { "Images@DefensorBullet2" }
-    sceneItem.RenderOrder = 1
+    sceneItem.RenderOrder = yaget.render.RenderOrder.Scene
 
     return sceneItem
 end
