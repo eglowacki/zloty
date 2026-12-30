@@ -108,6 +108,9 @@
     <Filter Include="Compression">
       <UniqueIdentifier>{3375ddb5-c039-4636-bd22-fd2b6fea2e4a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="UI Files">
+      <UniqueIdentifier>{c16822db-b247-4973-b72d-cbf46564eedf}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\source\LoggerCpp\Config.cpp">
@@ -394,6 +397,24 @@
     </ClCompile>
     <ClCompile Include="..\source\Components\RenderPassComponent.cpp">
       <Filter>Component Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\Components\CoordinatorSet.cpp">
+      <Filter>Component Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\Script\ScriptStorage.cpp">
+      <Filter>Script Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\GameSystem\AssetStorage.cpp">
+      <Filter>GameSystem Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\Components\CameraComponent.cpp">
+      <Filter>Component Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\Streams\Buffers.cpp">
+      <Filter>Stream Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\source\UI\Widgets\Layout.cpp">
+      <Filter>UI Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -871,6 +892,18 @@
     </ClInclude>
     <ClInclude Include="..\include\Components\RenderPassComponent.h">
       <Filter>Component Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\Script\ScriptStorage.h">
+      <Filter>Script Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\GameSystem\AssetStorage.h">
+      <Filter>GameSystem Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\Components\CameraComponent.h">
+      <Filter>Component Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\UI\Widgets\Layout.h">
+      <Filter>UI Files</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

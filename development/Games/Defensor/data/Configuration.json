@@ -59,15 +59,6 @@
                     }
                 },
                 {
-                    "Persistance": {
-                        "Converters": "PERS",
-                        "Filters": [ "*.pers" ],
-                        "Path": [ "$(AppFolder)" ],
-                        "ReadOnly": true,
-                        "Recursive": false
-                    }
-                },
-                {
                     "Scripts": {
                         "Converters": "LUA",
                         "Filters": [ "*.lua" ],
@@ -168,8 +159,8 @@
                 },
                 {
                     "Materials": {
-                        "Converters": "JSON",
-                        "Filters": [ "*.json" ],
+                        "Converters": "LUA",
+                        "Filters": [ "*.lua" ],
                         "Path": [ "$(DataFolder)/Data/Materials" ],
                         "ReadOnly": true,
                         "Recursive": true
@@ -177,8 +168,8 @@
                 },
                 {
                     "MaterialsWrite": {
-                        "Converters": "JSON",
-                        "Filters": [ "*.json" ],
+                        "Converters": "LUA",
+                        "Filters": [ "*.lua" ],
                         "Path": [ "$(DataFolder)../../../../Games/Defensor/data/Materials" ],
                         "ReadOnly": false,
                         "Recursive": false
@@ -186,8 +177,8 @@
                 },
                 {
                     "SceneItems": {
-                        "Converters": "JSON",
-                        "Filters": [ "*.json" ],
+                        "Converters": "LUA",
+                        "Filters": [ "*.lua" ],
                         "Path": [ "$(DataFolder)/Data/SceneItems" ],
                         "ReadOnly": true,
                         "Recursive": true
@@ -195,18 +186,36 @@
                 },
                 {
                     "RenderTargets": {
-                        "Converters": "JSON",
-                        "Filters": [ "*.json" ],
+                        "Converters": "LUA",
+                        "Filters": [ "*.lua" ],
                         "Path": [ "$(DataFolder)/Data/RenderTargets" ],
                         "ReadOnly": true,
                         "Recursive": true
                     }
                 },
                 {
-                    "RenderPasses": {
-                        "Converters": "JSON",
-                        "Filters": [ "*.json" ],
-                        "Path": [ "$(DataFolder)/Data/RenderPasses" ],
+                    "ScenePasses": {
+                        "Converters": "LUA",
+                        "Filters": [ "*.lua" ],
+                        "Path": [ "$(DataFolder)/Data/ScenePasses" ],
+                        "ReadOnly": true,
+                        "Recursive": true
+                    }
+                },
+                {
+                    "FramePasses": {
+                        "Converters": "LUA",
+                        "Filters": [ "*.lua" ],
+                        "Path": [ "$(DataFolder)/Data/FramePasses" ],
+                        "ReadOnly": true,
+                        "Recursive": true
+                    }
+                },
+                {
+                    "UI": {
+                        "Converters": "LUA",
+                        "Filters": [ "*.lua" ],
+                        "Path": [ "$(DataFolder)/Data/UI" ],
                         "ReadOnly": true,
                         "Recursive": true
                     }

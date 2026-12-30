@@ -15,7 +15,15 @@
 #pragma once
 
 #include "YagetCore.h"
+#include "Script/ComponentBinder.h"
+#include "Script/ScriptStorage.h"
+
 #include <wrl/client.h>
+
+namespace sol
+{
+    class state;
+}
 
 namespace yaget::render
 {

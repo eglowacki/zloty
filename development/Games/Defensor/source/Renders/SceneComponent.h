@@ -26,11 +26,48 @@ namespace defensor::render
     public:
         SceneComponent(comp::Id_t id);
 
-        const render::EntityState* FindState(comp::Id_t id) const;
-        comp::ItemIds GetIds() const;
+        comp::ItemIds GetRenderableIds() const;
+
+        void AddState(const auto& newState)
+        {
+            const auto offset = mEntitiesBuffer.mWriteOffset;
+            mEntitiesBuffer.AssureWriteSize(sizeof(newState));
+            mEntitiesBuffer.WriteDataChunk(&newState, sizeof(newState));
+            mBufferKeys.insert({ newState.mId, offset });
+        }
+
+        void AddCamera(const auto& newState)
+        {
+            mCameras.push_back(newState);
+        }
+
+        template <typename T>
+        const T* FindState(comp::Id_t id) const
+        {
+            auto it = mBufferKeys.find(id);
+            if (it != mBufferKeys.end())
+            {
+                auto offset = it->second;
+
+                const auto entity = mEntitiesBuffer.GetPtr<T>(offset);
+                if (entity->mFields == T::StateFields)
+                {
+                    return entity;
+                }
+            }
+
+            return nullptr;
+        }
 
         io::Tag mRenderPassTag;
-        std::vector<render::EntityState> mEntities;
+
+        io::MessagingBuffer mEntitiesBuffer;
+        // this contains mapping between item id and where in mEntitiesBuffer offset entity resides
+        using BufferKeys = std::map<comp::Id_t, size_t>;
+        BufferKeys mBufferKeys;
+
+        using CameraStates = std::vector<items::CameraState>;
+        CameraStates mCameras;
     };
 
 }

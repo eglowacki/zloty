@@ -293,7 +293,6 @@ void yaget::dev::Initialize(const args::Options& options, const char* configData
     // Debug.Metrics.TraceOn='Hello World'
     // Debug.Metrics.NumThreads=5
     // Debug.Metrics.WaitSeconds=5.4f
-    // Init.ItemsFile='Persistance@PlayerTest'
     const auto configValues = options.find<Strings>("config_value", {});
     for (const auto token : configValues)
     {

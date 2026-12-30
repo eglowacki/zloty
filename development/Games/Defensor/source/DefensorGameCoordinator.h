@@ -27,9 +27,21 @@
 
 namespace defensor::game
 {
-    class DefensorSystemsCoordinator : public yaget::comp::gs::SystemsCoordinator<GameCoordinatorSet, Messaging, Application, ProcessInputSystem, MenuSystem, PlayerSystem, BulletSystem, SquadronSystem, DefensorStagerSystem, ClearInputSystem, FrameStateCollectorSystem>
+    class DefensorSystemsCoordinator : public yaget::comp::gs::SystemsCoordinator<GameCoordinatorSet, Messaging, Application
+        , ProcessInputSystem
+        , MenuSystem
+        , PlayerSystem
+        , BulletSystem
+        , SquadronSystem
+        , DefensorStagerSystem
+        , ClearInputSystem
+        , FrameStateCollectorSystem
+    >
     {
     public:
+        using ScriptBinder = std::function<void(sol::state& /*luaState*/, const std::string& /*luaNamespace*/)>;
+        static ScriptBinder ScriptBinders[5];
+
         DefensorSystemsCoordinator(Messaging& m, Application& app);
         ~DefensorSystemsCoordinator() = default;
 

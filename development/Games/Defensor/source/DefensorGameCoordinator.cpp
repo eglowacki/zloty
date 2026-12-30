@@ -6,34 +6,14 @@
 #include "Components/ComponentsPatternAccess.h"
 
 
-template<class F>
-struct ArgType;
-
-template<class T>
-struct ArgType<std::function<void(T)>> 
+defensor::game::DefensorSystemsCoordinator::ScriptBinder defensor::game::DefensorSystemsCoordinator::ScriptBinders[5] =
 {
-    using type = T;
+    script::BindMath, 
+    //script::BindAppUtilities,
+    //items::BindUserFunctions,
+    //script::BindComponents,
+    {}
 };
-
-auto any_match(std::any a) 
-{
-    throw std::runtime_error("no handler for any_match");
-}
-
-template<class T, class... Ts>
-auto any_match(std::any a, T&& handler, Ts&&... handlers) 
-{
-    using arg_type = typename ArgType<decltype(std::function(handler))>::type;
-
-    if (auto ptr = std::any_cast<arg_type>(&a); ptr)
-    {
-        return handler(*ptr);
-    }
-    else
-    {
-        return any_match(a, std::forward<Ts>(handlers)...);
-    }
-}
 
 
 //-------------------------------------------------------------------------------------------------
@@ -41,21 +21,27 @@ defensor::game::DefensorSystemsCoordinator::DefensorSystemsCoordinator(Messaging
     : SystemsCoordinator(m, app)
 {
     //Bar(BindConstructor<comp::VelocityComponent>());
-    //"Persistance@PlayerTest"
 
     items::BindUserFunctions(*this);
     script::BindComponents<CoordinatorSet_t::FullRow, DefensorSystemsCoordinator>(mScriptState, "yaget", *this);
     script::BindMath(mScriptState, "yaget");
 
-    const auto& itemsFile = dev::CurrentConfiguration().mInit.mItemsFile;
-    if (!itemsFile.empty())
+    if (const auto& itemsFile = dev::CurrentConfiguration().mInit.mItemsFile; !itemsFile.empty())
     {
         io::SingleBLobLoader<io::LuaAsset> fileLoader(app.VTS(), itemsFile);
         if (auto asset = fileLoader.GetAsset(); asset)
         {
             const auto& source = asset->mSource;
-            script::Run(mScriptState, source, asset->mTag, script::Execute::Safe);
+            script::Run(mScriptState, source, asset->mTag, script::ExecuteType::Safe);
 #if 0
+            auto lua_env_1 = mScriptState["yaget"].get_or_create<sol::table>();
+            auto lua_env_2 = lua_env_1["render"].get_or_create<sol::table>();
+
+            lua_env_2.set_function("Foo", [](const std::string stageName)
+            {
+                YLOG_INFO("DEF", "Show me the stage Name: '%s'", stageName.c_str());
+            });
+
             using SC = meta::strip_qualifiers_t<decltype(*this)>;
 
             using GlobalComponentsRow1 = comp::metatypes::global_components_row_t<SC>;
@@ -88,7 +74,9 @@ defensor::game::DefensorSystemsCoordinator::DefensorSystemsCoordinator(Messaging
             auto* stageComponent          = LoadComponent<items::StageComponent>(4611686018427387903);
 #endif
 
-            app.Input().PushContext("Edit");
+            //"ContextName": "Main Menu",
+
+            app.Input().PushContext("Main Menu");
         }
     }
     else

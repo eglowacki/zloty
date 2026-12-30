@@ -146,9 +146,7 @@ void yaget::render::ui::FontStorage::UpdateText(const io::Tag& tag, const TextPr
 {
     auto textBuffer = ui::GetText(textPrinters);
 
-    geom::DataLayout<uint8_t> dataLayout(textBuffer);
-
-    if (auto sceneItem = mSceneItemsStorage.GetSceneItem(tag))
+    if (auto sceneItem = mSceneItemsStorage.GetAsset(tag))
     {
         const auto& geometryTag = sceneItem->GetTags().mGeometriesTags.front();
 
@@ -159,7 +157,7 @@ void yaget::render::ui::FontStorage::UpdateText(const io::Tag& tag, const TextPr
         }
         else
         {
-            mSceneItemsStorage.ClearItem(tag);
+            mSceneItemsStorage.ClearAsset(tag);
         }
     }
     else

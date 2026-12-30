@@ -1,0 +1,7 @@
+{
+    "RenderTarget": "GetRenderTarget",
+    "SceneItem": "GetSceneItem",
+    "MaterialProperty": "GetMaterialProperty",
+    "ScenePass": "GetScenePass",
+    "FramePasses": "GetFramePasses"
+}

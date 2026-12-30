@@ -1,6 +1,5 @@
 #include "Core/ErrorHandlers.h"
 #include "HashUtilities.h"
-#include "Json/JsonHelpers.h"
 #include "Render/Commands/RenderCommandList.h"
 #include "Render/Commands/RenderCommandListStates.h"
 #include "Render/Commands/RenderTarget.h"
@@ -8,30 +7,8 @@
 #include "Render/Pipeline/RenderShaders.h"
 #include "Render/Pipeline/RenderTextures.h"
 #include "Render/Platform/SwapChain.h"
-#include "Debugging/DevConfigurationParsers.h"
 #include "Render/RenderStringHelpers.h"
-
-
-namespace yaget::render::commands
-{
-    //-------------------------------------------------------------------------------------------------
-    inline void to_json(nlohmann::json& j, const DepthStencilClear& value)
-    {
-        DirectX::XMFLOAT2 adjustedValue{ value.mDepth, static_cast<float>(value.mStencil) };
-        to_json(j, adjustedValue);
-    }
-
-
-    //-------------------------------------------------------------------------------------------------
-    inline void from_json(const nlohmann::json& j, DepthStencilClear& value)
-    {
-        DirectX::XMFLOAT2 adjustedValue{};
-        from_json(j, adjustedValue);
-
-        value = DepthStencilClear{ adjustedValue.x, static_cast<uint8_t>(adjustedValue.y) };
-    }
-
-}
+#include "Script/ScriptStorage.h"
 
 
 namespace
@@ -45,28 +22,62 @@ namespace
 
     struct RenderTargetSetup
     {
+        RenderTargetSetup() = default;
+        RenderTargetSetup(TargetType type) : mType{ type } {}
+        RenderTargetSetup(TargetType type, uint32_t sizeX, uint32_t sizeY) : mType{ type }, mSizeX{ sizeX }, mSizeY{ sizeY }{}
+
         TargetType mType;
         uint32_t mSizeX{};
         uint32_t mSizeY{};
-        DXGI_FORMAT mRenderFormat;
-        DXGI_FORMAT mDepthStencilFormat;
-        colors::Color mColorClear{colors::Black};
-        yaget::render::commands::DepthStencilClear mDepthStencilClear{ 1.0f, 0 };
+        DXGI_FORMAT mRenderFormat{};
+        DXGI_FORMAT mDepthStencilFormat{};
+        colors::Color mColorClear{ colors::Black };
+        yaget::render::commands::DepthStencilClear mDepthStencilClear{};
+
+        auto operator<=>(const RenderTargetSetup&) const = default;
     };
 
-
-    //-------------------------------------------------------------------------------------------------
-    void from_json(const nlohmann::json& j, RenderTargetSetup& targetData)
+    void BindRenderTargetSetup(sol::state& scriptState, const char* additionalNamespace)
     {
-        targetData.mType = yaget::json::from_json_enum<TargetType>(j, "Type", "Texture");
-        targetData.mSizeX = yaget::json::GetValue(j, "SizeX", targetData.mSizeX);
-        targetData.mSizeY = yaget::json::GetValue(j, "SizeY", targetData.mSizeY);
-        targetData.mRenderFormat = yaget::json::from_json_enum<DXGI_FORMAT>(j, "RenderFormat", "DXGI_FORMAT_UNKNOWN");
-        targetData.mDepthStencilFormat = yaget::json::from_json_enum<DXGI_FORMAT>(j, "DepthStencilFormat", "DXGI_FORMAT_UNKNOWN");
-        targetData.mColorClear = yaget::json::GetValue(j, "ColorClear", colors::Color(colors::Black));
-        targetData.mDepthStencilClear = yaget::json::GetValue(j, "DepthStencilClear", yaget::render::commands::DepthStencilClear(1.0f, 0));
+        using namespace yaget;
+
+        auto yaget_lua_env = scriptState["yaget"].get_or_create<sol::table>();
+        if (additionalNamespace)
+        {
+            yaget_lua_env = yaget_lua_env[additionalNamespace].get_or_create<sol::table>();
+        }
+
+        yaget_lua_env.new_usertype<render::commands::DepthStencilClear>("DepthStencilClear",
+            sol::constructors<render::commands::DepthStencilClear(),
+            render::commands::DepthStencilClear(float, uint8_t)>(),
+            "Depth", &render::commands::DepthStencilClear::mDepth,
+            "Stencil", &render::commands::DepthStencilClear::mStencil);
+
+        yaget_lua_env.new_enum<DXGI_FORMAT>("DXGI_FORMAT", {
+            { "R8G8B8A8", DXGI_FORMAT_R8G8B8A8_UNORM },
+            { "D32_FLOAT", DXGI_FORMAT_D32_FLOAT },
+            { "D24_FLOAT_S8_UINT", DXGI_FORMAT_D24_UNORM_S8_UINT }
+        });
+
+        yaget_lua_env.new_enum<TargetType>("TargetType", {
+            { "Texture", TargetType::Texture },
+            { "FromSwapChain", TargetType::FromSwapChain },
+            { "AliasSwapChain", TargetType::AliasSwapChain }
+        });
+
+        yaget_lua_env.new_usertype<RenderTargetSetup>("RenderTargetSetup",
+            sol::constructors<RenderTargetSetup(),
+            RenderTargetSetup(TargetType),
+            RenderTargetSetup(TargetType, uint32_t, uint32_t)>(),
+            "Type", &RenderTargetSetup::mType,
+            "SizeX", &RenderTargetSetup::mSizeX,
+            "SizeY", &RenderTargetSetup::mSizeY,
+            "RenderFormat", &RenderTargetSetup::mRenderFormat,
+            "DepthStencilFormat", &RenderTargetSetup::mDepthStencilFormat,
+            "ColorClear", &RenderTargetSetup::mColorClear,
+            "DepthStencilClear", &RenderTargetSetup::mDepthStencilClear);
     }
-    
+
 
     //-------------------------------------------------------------------------------------------------
     yaget::render::ComPtr<ID3D12DescriptorHeap> SetupDepthStencilDescriptorHeap(ID3D12Device* device, DXGI_FORMAT depthStencilFormat, ID3D12DescriptorHeap* descriptorHeap)
@@ -250,12 +261,17 @@ bool yaget::render::commands::RenderTarget::Present(const time::GameClock& gameC
 
 
 //-------------------------------------------------------------------------------------------------
-yaget::render::commands::RenderTargetStorage::RenderTargetStorage(ID3D12Device* device, platform::SwapChain& swapChain, TextureResources& textureResources, io::VirtualTransportSystem& vts)
-    : mDevice{ device }
+yaget::render::commands::RenderTargetStorage::RenderTargetStorage(script::ScriptMappings& scriptMappings, ID3D12Device* device, platform::SwapChain& swapChain, TextureResources& textureResources, io::VirtualTransportSystem& vts)
+    : mScriptMappings{ scriptMappings }
+    , mDevice{ device }
     , mSwapChain{ swapChain }
     , mTextureResources{ textureResources }
     , mVTS{ vts }
 {
+    if (mScriptMappings.mScriptState)
+    {
+        BindRenderTargetSetup(*mScriptMappings.mScriptState, "render");
+    }
 }
 
 
@@ -341,35 +357,20 @@ yaget::render::commands::RenderTarget* yaget::render::commands::RenderTargetStor
 //-------------------------------------------------------------------------------------------------
 void yaget::render::commands::RenderTargetStorage::Preload(const io::Tags& tags, comp::gs::mt::InitCounter& counter)
 {
-    for (const auto& tag: tags)
+    YAGET_ASSERT(mScriptMappings.mScriptState, "No Script State setup.");
+
+    if (mScriptMappings.mScriptState)
     {
-        RenderTargetSetup renderTargetSetup = io::LoadBlob<RenderTargetSetup>(mVTS, tag);
-
-        RenderTarget* renderTarget{};
-        switch (renderTargetSetup.mType)
+        const auto& loaderFunctionName = mScriptMappings.mAssetLoaderScriptMappings.at("RenderTarget");
+        for (const auto& tag : tags)
         {
-            case TargetType::Texture:
+            if (auto renderTargetSetup = mScriptMappings.mScriptStorage.ExecuteFunction<RenderTargetSetup>(tag, loaderFunctionName); renderTargetSetup != RenderTargetSetup{})
             {
-                renderTarget = GetRenderTarget(tag, renderTargetSetup, nullptr, nullptr);
+                SetupRenderTarget(tag, renderTargetSetup);
             }
-            break;
-            case TargetType::FromSwapChain:
-                renderTarget = CreateRenderTargetFrom(tag, mSwapChain);
-                break;
-            case TargetType::AliasSwapChain:
-                AliasRenderTarget(tag, mSwapChain);
-                break;
-            default:
-                YLOG_ERROR("REND", std::format("Unsupported RenderTarget type: '{}' for tag: '{}'.", magic_enum::enum_name<>(renderTargetSetup.mType), conv::ToString(tag)).c_str());
-                continue;
-        }
 
-        if (renderTarget)
-        {
-            mTextureResources.AttachRenderTarget(tag, renderTarget);
+            ++counter;
         }
-
-        ++counter;
     }
 }
 
@@ -397,6 +398,34 @@ void yaget::render::commands::RenderTargetStorage::SaveMappings(io::VirtualTrans
 
 
 //-------------------------------------------------------------------------------------------------
+yaget::render::commands::RenderTarget* yaget::render::commands::RenderTargetStorage::SetupRenderTarget(const io::Tag& tag, const RenderTargetSetup& renderTargetSetup)
+{
+    RenderTarget* renderTarget{};
+    switch (renderTargetSetup.mType)
+    {
+        case TargetType::Texture:
+            renderTarget = GetRenderTarget(tag, renderTargetSetup, nullptr, nullptr);
+            break;
+        case TargetType::FromSwapChain:
+            renderTarget = CreateRenderTargetFrom(tag, renderTargetSetup, mSwapChain);
+            break;
+        case TargetType::AliasSwapChain:
+            AliasRenderTarget(tag, mSwapChain);
+            break;
+        default:
+            YLOG_ERROR("REND", std::format("Unsupported RenderTarget type: '{}' for tag: '{}'.", magic_enum::enum_name<>(renderTargetSetup.mType), conv::ToString(tag)).c_str());
+    }
+
+    if (renderTarget)
+    {
+        mTextureResources.AttachRenderTarget(tag, renderTarget);
+    }
+
+    return renderTarget;
+}
+
+
+//-------------------------------------------------------------------------------------------------
 yaget::render::commands::RenderTarget* yaget::render::commands::RenderTargetStorage::FindRenderTarget(const io::Tag& tag, size_t hashValue, const RenderTargetMap& renderTargetMap)
 {
     if (auto it = renderTargetMap.find(tag); it != renderTargetMap.end())
@@ -412,7 +441,7 @@ yaget::render::commands::RenderTarget* yaget::render::commands::RenderTargetStor
 
 
 //-------------------------------------------------------------------------------------------------
-yaget::render::commands::RenderTarget* yaget::render::commands::RenderTargetStorage::CreateRenderTargetFrom(const io::Tag& tag, const platform::SwapChain& swapChain)
+yaget::render::commands::RenderTarget* yaget::render::commands::RenderTargetStorage::CreateRenderTargetFrom(const io::Tag& tag, const RenderTargetSetup& renderTargetSetup, const platform::SwapChain& swapChain)
 {
     // this can be used to extract actual buffer size (window size)
     auto chainDesc = swapChain.GetDescription();
@@ -420,14 +449,13 @@ yaget::render::commands::RenderTarget* yaget::render::commands::RenderTargetStor
     auto depthStencilDescriptorHeap = swapChain.GetDSVDescriptorHeap();
     auto depthStencilResource = swapChain.GetCurrentDepthStencil();
 
-    RenderTargetSetup renderTargetSetup =
-    {
-        .mType = TargetType::FromSwapChain,
-        .mSizeX = chainDesc.Width,
-        .mSizeY = chainDesc.Height,
-        .mRenderFormat = chainDesc.Format,
-        .mDepthStencilFormat = depthStencilDesc.Format
-    };
+    RenderTargetSetup adjustedRenderTargetSetup{ TargetType::FromSwapChain };
+    adjustedRenderTargetSetup.mSizeX = renderTargetSetup.mSizeX == 0 ? chainDesc.Width : renderTargetSetup.mSizeX;
+    adjustedRenderTargetSetup.mSizeY = renderTargetSetup.mSizeY == 0 ? chainDesc.Height : renderTargetSetup.mSizeY;
+    adjustedRenderTargetSetup.mRenderFormat = renderTargetSetup.mRenderFormat == DXGI_FORMAT_UNKNOWN ? chainDesc.Format : renderTargetSetup.mRenderFormat;
+    adjustedRenderTargetSetup.mDepthStencilFormat = renderTargetSetup.mDepthStencilFormat == DXGI_FORMAT_UNKNOWN ? depthStencilDesc.Format : renderTargetSetup.mDepthStencilFormat;
+    adjustedRenderTargetSetup.mColorClear = renderTargetSetup.mColorClear;
+    adjustedRenderTargetSetup.mDepthStencilClear = renderTargetSetup.mDepthStencilClear;
 
-    return GetRenderTarget(tag, renderTargetSetup, depthStencilDescriptorHeap, depthStencilResource);
+    return GetRenderTarget(tag, adjustedRenderTargetSetup, depthStencilDescriptorHeap, depthStencilResource);
 }

@@ -113,8 +113,8 @@ template <typename VT, int Cap>
 template <typename T>
 yaget::comp::db::ObserverHandle yaget::comp::db::PersistentObserverComponent<VT, Cap>::Connect(ObserverFunction<T> observerFunction)
 {
-    std::get<ObserverFunction<T>>(mObservers) = std::move(observerFunction);
-    return &std::get<ObserverFunction<T>>(mObservers);
+    db::GetValue<T, Row>(mObservers) = std::move(observerFunction);
+    return &db::GetValue<T, Row>(mObservers);
 }
 
 
@@ -129,7 +129,7 @@ bool yaget::comp::db::PersistentObserverComponent<VT, Cap>::SetValue(const auto&
 
     if ((result = PersistentBaseComponent<VT, Cap>::template SetValue<T>(newValue)))
     {
-        if (auto& observer = std::get<ObserverFunction<T>>(mObservers))
+        if (auto& observer = db::GetValue<T, Row>(mObservers))
         {
             observer(oldValue, newValue);
         }

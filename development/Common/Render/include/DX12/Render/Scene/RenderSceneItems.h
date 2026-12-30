@@ -19,6 +19,7 @@
 #include "Render/Polygons/RenderShape.h"
 #include "Render/Pipeline/RenderShaders.h"
 #include "Render/Commands/RenderCommandTypes.h"
+#include "GameSystem/AssetStorage.h"
 
 namespace yaget::app
 {
@@ -56,14 +57,21 @@ namespace yaget::render::scene
     class SceneItem
     {
     public:
-        static inline uint32_t PassOrderIndependent = 0;
+        static constexpr uint32_t RenderPassOrderBackground = 0;
+        static constexpr uint32_t RenderPassOrderScene = 1000;
+        static constexpr uint32_t RenderPassOrderSceneTwo = 2000;
+        static constexpr uint32_t RenderPassOrderSceneThree = 3000;
+        static constexpr uint32_t RenderPassOrderSceneFour = 4000;
+        static constexpr uint32_t RenderPassOrderText = 5000;
+        static constexpr uint32_t RenderPassOrderUI = 6000;
+        static constexpr uint32_t RenderPassOrderSwap = 7000;
 
         struct AssetTags
         {
             io::Tag mMaterialTag;
             io::Tags mGeometriesTags;
             io::Tags mTexturesTags;
-            uint32_t mRenderPassOrder{ PassOrderIndependent };
+            uint32_t mRenderOrder{ RenderPassOrderScene };
             AssetCacheType mPsoCacheType{ AssetCacheType::Empty };
         };
 
@@ -78,9 +86,9 @@ namespace yaget::render::scene
             return UpdateData(bufferIndex, constantTypes, reinterpret_cast<const uint8_t*>(&data), sizeof(T), commandType);
         }
 
-        // mRenderPassOrder is upper 32 bits and lower 32 bits
+        // mRenderOrder is upper 32 bits and lower 32 bits
         // are combination of properties, like root, pipeline, constants, geometry data and texture resources.
-        // That means the lower value of mRenderPassOrder will be rendered 'first'
+        // That means the lower value of mRenderOrder will be rendered 'first'
         uint64_t GetRenderOrder() const;
         const AssetTags& GetTags() const;
 
@@ -99,15 +107,28 @@ namespace yaget::render::scene
         AssetTags mTags;
     };
 
+    //-------------------------------------------------------------------------------------------------
+    struct SceneItemSetup
+    {
+        std::string mMaterial;
+        yaget::Strings mGeometries;
+        yaget::Strings mTextures;
+
+        uint32_t mRenderOrder{ SceneItem::RenderPassOrderScene};
+
+        auto operator<=>(const SceneItemSetup&) const = default;
+    };
+
 
     //-------------------------------------------------------------------------------------------------
-    class SceneItemsStorage
+    class SceneItemsStorage : public io::AssetStorage<SceneItem, SceneItemSetup>
     {
     public:
         using Section = io::VirtualTransportSystem::Section;
         using Sections = io::VirtualTransportSystem::Sections;
 
-        SceneItemsStorage(RenderMaterialProperties& renderMaterials,
+        SceneItemsStorage(script::ScriptMappings& scriptMappings,
+                          RenderMaterialProperties& renderMaterials,
                           RenderSignatures& renderSignatures,
                           RenderPipelines& renderPipelines,
                           ShaderBuffers& shaderBuffers,
@@ -117,31 +138,17 @@ namespace yaget::render::scene
 
         ~SceneItemsStorage();
 
-        SceneItem* GetSceneItem(const io::Tag& tag);
-        std::vector<SceneItem*> GetSceneItems(const io::Tags& tags, comp::gs::mt::InitCounter* counter);
-
-        static void SortSceneItems(std::vector<SceneItem*>& sceneItems);
-
-        void Preload(const io::Tags& tags, comp::gs::mt::InitCounter& counter);
-        void ResetAll(const app::WindowFrame& windowFrame);
-
-        void ClearItem(const io::Tag& tag);
-
         static void PopulateMappings(io::VirtualTransportSystem::Section fileName, io::VirtualTransportSystem& vts);
         static void SaveMappings(io::VirtualTransportSystem::Section fileName, io::VirtualTransportSystem& vts);
 
     private:
+        void ResolveSceneItem(const SceneItemSetup& setup, SceneItem& asset, const io::Tag& tag, const io::VirtualTransportSystem& vts) const;
+
         RenderMaterialProperties& mRenderMaterials;
         RenderSignatures& mSignatures;
         RenderPipelines& mPipelines;
         ShaderBuffers& mShaderBuffers;
         TextureResources& mTextures;
         GeometriesResources& mGeometries;
-        io::VirtualTransportSystem& mVTS;
-
-        using Items = std::map<io::Tag, SceneItem>;
-        Items mItems;
-
-        mutable std::shared_mutex mMutex;
     };
 }

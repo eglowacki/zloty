@@ -1,6 +1,11 @@
+#include "Components/MaterialComponent.h"
+
 #include "GameSystem/Messaging.h"
 #include "Render/Pipeline/PipelineContext.h"
 #include "Render/Platform/Adapter.h"
+
+#include "Streams/Populators.h"
+
 #include "VTS/ToolVirtualTransportSystem.h"
 
 
@@ -12,9 +17,9 @@ namespace
         using Section = yaget::io::VirtualTransportSystem::Section;
 
 #ifdef YAGET_DEBUG
-        const auto debugPrefix = "_Debug";
+        constexpr auto debugPrefix = "_Debug";
 #else
-        const auto debugPrefix = "";
+        constexpr auto debugPrefix = "";
 #endif
 
         const auto stageName = stagePrefix + (stagePrefix.empty() ? "" : "/");
@@ -68,22 +73,24 @@ namespace
 
 
 //-------------------------------------------------------------------------------------------------
-yaget::render::PipelineContext::PipelineContext(DeviceB& device, io::VirtualTransportSystem& vts, const std::string& stagePrefix, const items::Director& /*director*/, ProgressCallback progressCallback)
-    : mDevice(device)
+yaget::render::PipelineContext::PipelineContext(script::ScriptMappings& scriptMappings, DeviceB& device, io::VirtualTransportSystem& vts, const std::string& stagePrefix, const items::Director& director, ProgressCallback progressCallback)
+    : mScriptMappings{ scriptMappings }
+    , mDevice{ device }
     , mResizeCallbackId{ mDevice.RegisterResizeCallback([this](auto&&... params) { OnResetDevice(params...); }) }
     , mDependencyGraph(vts, Section("Manifest@RenderDependencies"), [this](auto guid) { HotRebindItemProperties(guid); })
     , mRenderSignatures{ GetDevice(mDevice), vts, GetSection("Signatures", stagePrefix), GetUserData(mDevice) }
     , mRenderPipelines{ GetDevice(mDevice), vts, GetSection("Pipelines", stagePrefix), GetUserData(mDevice), mDevice.GetSelectedAdapter().GetSelectedResolution().mDepthStencilFormat }
     , mRenderShaders{ vts, GetSection("Shaders", stagePrefix), GetUserData(mDevice) }
     , mPipelineTags{ vts }
-    , mRenderMaterials{ mPipelineTags, vts }
+    , mRenderMaterials{ mScriptMappings, mPipelineTags, vts }
     , mRenderTextures{ vts, GetSection("Textures", stagePrefix), GetUserData(mDevice) }
     , mTextureResources{ mDevice, mRenderTextures }
     , mShaderBuffers{ mDevice.GetWindowFrame().GetSurface().NumBackBuffers(), mDevice.GetAdapter(), vts, GetSection("Constants", stagePrefix), mDevice.GetQueueFenceValues() }
     , mRenderGeometries{ GetDevice(mDevice), vts, GetSection("Geometries", stagePrefix), GetUserData(mDevice) }
     , mGeometryResources{ mDevice, mRenderGeometries }
-    , mRenderTargetStorage{ GetDevice(mDevice), mDevice.GetSwapChain(), mTextureResources, vts }
-    , mSceneItemsStorage{ mRenderMaterials,
+    , mRenderTargetStorage{ mScriptMappings, GetDevice(mDevice), mDevice.GetSwapChain(), mTextureResources, vts }
+    , mSceneItemsStorage{ mScriptMappings,
+                         mRenderMaterials,
                          mRenderSignatures,
                          mRenderPipelines,
                          mShaderBuffers,
@@ -91,8 +98,11 @@ yaget::render::PipelineContext::PipelineContext(DeviceB& device, io::VirtualTran
                          mGeometryResources,
                          vts, GetSection("SceneItems", stagePrefix) }
     , mFontStorage{ mRenderGeometries, mGeometryResources, mSceneItemsStorage, vts }
-    , mRenderPasses{ vts, mDevice.GetWindowFrame() }
+    , mScenePassStorage{ mScriptMappings, vts }
+    , mFramePassStorage{ mScriptMappings, vts }
     , mVTS{ vts }
+    , mStagePrefix{ stagePrefix }
+    , mDirector{ director }
     , mProgressCallback{ progressCallback }
 {
 }
@@ -113,6 +123,8 @@ void yaget::render::PipelineContext::PreloadAssets(const std::string& stagePrefi
 
     comp::gs::mt::InitCounter counter{ 0 };
 
+    auto stageTags = ExtractMaterialStageTags(mStagePrefix);
+
     auto renderTargetsTags = GetAssetTags("RenderTargets", vts, stagePrefix);
     auto vertexShaderTags = GetAssetTags("VertexShaders", vts, stagePrefix);
     auto pixelShaderTags = GetAssetTags("PixelShaders", vts, stagePrefix);
@@ -120,8 +132,10 @@ void yaget::render::PipelineContext::PreloadAssets(const std::string& stagePrefi
     auto textureTags = GetAssetTags("Images", vts, stagePrefix);
     auto materialTags = GetAssetTags("Materials", vts, stagePrefix);
     auto sceneItemsTags = GetAssetTags("SceneItems", vts, stagePrefix);
+    auto scenePassesTags = GetAssetTags("ScenePasses", vts, stagePrefix);
+    auto framePassesTags = GetAssetTags("FramePasses", vts, stagePrefix);
 
-    auto numAssetsToLoad = renderTargetsTags.size() + vertexShaderTags.size() + pixelShaderTags.size() + (geometryTags.size() * 2) + (textureTags.size() * 2) + materialTags.size() + sceneItemsTags.size();
+    auto numAssetsToLoad = renderTargetsTags.size() + vertexShaderTags.size() + pixelShaderTags.size() + (geometryTags.size() * 2) + (textureTags.size() * 2) + materialTags.size() + sceneItemsTags.size() + scenePassesTags.size() + framePassesTags.size();
 
     constexpr auto sleepTime = 0;
     const std::string formatedSuffix = stagePrefix.empty() ? "" : std::format(" {}", stagePrefix);
@@ -146,15 +160,24 @@ void yaget::render::PipelineContext::PreloadAssets(const std::string& stagePrefi
     yaget::platform::Sleep(sleepTime, time::kSecondUnit);
 
     mProgressCallback(comp::gs::InitEvent{ .mNumItems = static_cast<int32_t>(numAssetsToLoad), .mItemsProcessed = &counter, .mText = std::format("Preloading {}{} Materials...", materialTags.size(), formatedSuffix) });
-    auto materials = mRenderMaterials.GetMaterials(materialTags);
-    yaget::platform::Sleep(sleepTime, time::kSecondUnit);                                            for (const auto& [material, matTag] : std::views::zip(materials, materialTags))
+    auto materials = mRenderMaterials.GetAssets(materialTags, &counter);
+    yaget::platform::Sleep(sleepTime, time::kSecondUnit);
+    for (const auto& [material, matTag] : std::views::zip(materials, materialTags))
     {
-        RebindMaterial(matTag, material);
+        RebindMaterial(matTag, *material);
         ++counter;
     }
 
     mProgressCallback(comp::gs::InitEvent{ .mNumItems = static_cast<int32_t>(numAssetsToLoad), .mItemsProcessed = &counter, .mText = std::format("Preloading {}{} Items...", sceneItemsTags.size(), formatedSuffix) });
     mSceneItemsStorage.Preload(sceneItemsTags, counter);
+    yaget::platform::Sleep(sleepTime, time::kSecondUnit);
+
+    mProgressCallback(comp::gs::InitEvent{ .mNumItems = static_cast<int32_t>(numAssetsToLoad), .mItemsProcessed = &counter, .mText = std::format("Preloading {}{} Scene Passes...", scenePassesTags.size(), formatedSuffix) });
+    mScenePassStorage.Preload(scenePassesTags, counter);
+    yaget::platform::Sleep(sleepTime, time::kSecondUnit);
+
+    mProgressCallback(comp::gs::InitEvent{ .mNumItems = static_cast<int32_t>(numAssetsToLoad), .mItemsProcessed = &counter, .mText = std::format("Preloading {}{} Frame Passes...", framePassesTags.size(), formatedSuffix) });
+    mFramePassStorage.Preload(framePassesTags, counter);
     yaget::platform::Sleep(sleepTime, time::kSecondUnit);
 
     //---------------------------------------------------------------------------------
@@ -166,6 +189,30 @@ void yaget::render::PipelineContext::PreloadAssets(const std::string& stagePrefi
 
 
 //-------------------------------------------------------------------------------------------------
+yaget::io::Tags yaget::render::PipelineContext::ExtractMaterialStageTags(const std::string& stagePrefix) const
+{
+    auto stagedItems = mDirector.GetStageItems(stagePrefix);
+    auto stageTags = stagedItems | std::views::transform([&vts = mVTS, &director = mDirector](const auto& id)
+    {
+        bool result = false;
+        if (auto materialData = director.LoadComponentState<comp::MaterialComponent>(id, &result); result)
+        {
+            const auto& section = comp::db::GetValue<comp::db_material::Section, comp::db_material::ValueTypes>(materialData);
+
+            return vts.GetTag(section);
+        }
+
+        return io::Tag{};
+    }) | std::views::filter([](const auto& tag)
+    {
+        return tag.IsValid();
+    }) | std::ranges::to<io::Tags>();
+
+    return stageTags;
+}
+
+
+//-------------------------------------------------------------------------------------------------
 void yaget::render::PipelineContext::OnResetDevice(const app::WindowFrame& windowFrame, yaget::render::DeviceB::ResizeState resizeState)
 {
     using Section = yaget::io::VirtualTransportSystem::Section;
@@ -173,7 +220,7 @@ void yaget::render::PipelineContext::OnResetDevice(const app::WindowFrame& windo
     if (resizeState == DeviceB::ResizeState::Reset)
     {
         mRenderTargetStorage.ResetAll(windowFrame);
-        mSceneItemsStorage.ResetAll(windowFrame);
+        mSceneItemsStorage.ResetAssets();
     }
     else if (resizeState == DeviceB::ResizeState::Set)
     {
@@ -191,6 +238,87 @@ void yaget::render::PipelineContext::OnResetDevice(const app::WindowFrame& windo
 
 
 //-------------------------------------------------------------------------------------------------
+void yaget::render::PipelineContext::BindFramePass(const io::Tag& tag)
+{
+    if (mBoundFramePasses != tag)
+    {
+        if (auto passAsset = mFramePassStorage.GetAsset(tag))
+        {
+            auto framePasses = ResolveFramePasses(passAsset);
+            if (passAsset->mTags.size() == framePasses.size())
+            {
+                mBoundFramePasses = tag;
+            }
+        }
+    }
+}
+
+
+//-------------------------------------------------------------------------------------------------
+void yaget::render::PipelineContext::BindCameras(const CameraMatrices& cameraMatrices)
+{
+    mCameraMatrices = cameraMatrices;
+}
+
+
+//-------------------------------------------------------------------------------------------------
+yaget::render::helpers::FrameScenePasses yaget::render::PipelineContext::ResolveFramePasses(scene::FramePasses* framePasses)
+{
+    if (framePasses)
+    {
+        auto frameScenePasses = framePasses->mTags | std::views::transform([this](const auto& tag)
+        {
+            helpers::FramePass framePass;
+            if (auto scenePass = mScenePassStorage.GetAsset(tag))
+            {
+                framePass.mScenePass = scenePass;
+                framePass.mRenderTarget = mRenderTargetStorage.FindRenderTarget(scenePass->mRenderTarget);
+            }
+            return framePass;
+        }) | std::views::filter([](const auto& element)
+        {
+            return element.mScenePass && element.mRenderTarget;
+        }) | std::ranges::to<std::vector<helpers::FramePass>>();
+
+        return frameScenePasses;
+    }
+
+    return {};
+}
+
+
+//-------------------------------------------------------------------------------------------------
+void yaget::render::PipelineContext::UpdateItemsToRender(std::vector<helpers::ItemToRender>& itemsToRender, const RenderComponent* renderComponent, const math3d::Matrix& viewMatrix,
+    const math3d::Matrix& projectionMatrix, const std::string& passName)
+{
+    auto sceneItem = GetSceneItem(renderComponent->mSceneItemTag);
+    YAGET_ASSERT(sceneItem, "Scene item not found for a tag: '%s' in Pass: '%s'.", conv::ToString(renderComponent->mSceneItemTag).c_str(), passName.c_str());
+
+    auto worldViewProj = (renderComponent->mMatrix * viewMatrix * projectionMatrix).Transpose();
+    float timeData = 1.0f;
+
+    itemsToRender.push_back({ .mItem = sceneItem, .mWorldViewProj = worldViewProj, .mTime = timeData });
+}
+
+
+//-------------------------------------------------------------------------------------------------
+math3d::Matrix yaget::render::PipelineContext::GetViewMatrix(const std::string& passName) const
+{
+    auto viewMatrix = math3d::Matrix::Identity;
+    if (auto cameraIt = mCameraMatrices.find(passName); cameraIt != mCameraMatrices.end())
+    {
+        viewMatrix = cameraIt->second;
+    }
+    else if (auto cameraIt = mCameraMatrices.find("*"); cameraIt != mCameraMatrices.end())
+    {
+        viewMatrix = cameraIt->second;
+    }
+
+    return viewMatrix;
+}
+
+
+//-------------------------------------------------------------------------------------------------
 yaget::render::commands::RenderTarget* yaget::render::PipelineContext::FindRenderTarget(const io::Tag& tag) const
 {
     auto renderTarget = mRenderTargetStorage.FindRenderTarget(tag);
@@ -201,7 +329,7 @@ yaget::render::commands::RenderTarget* yaget::render::PipelineContext::FindRende
 //-------------------------------------------------------------------------------------------------
 yaget::render::scene::SceneItem* yaget::render::PipelineContext::GetSceneItem(const io::Tag& tag)
 {
-    auto sceneItem = mSceneItemsStorage.GetSceneItem(tag);
+    auto sceneItem = mSceneItemsStorage.GetAsset(tag);
     return sceneItem;
 }
 

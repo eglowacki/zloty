@@ -28,12 +28,14 @@
     <ClCompile Include="..\source\Application\FileUtilities.cpp" />
     <ClCompile Include="..\source\Application\Splash.cpp" />
     <ClCompile Include="..\source\Application\WindowApplication.cpp" />
+    <ClCompile Include="..\source\Components\CameraComponent.cpp" />
     <ClCompile Include="..\source\Components\Collectors.cpp" />
     <ClCompile Include="..\source\Components\CollisionShape.cpp" />
     <ClCompile Include="..\source\Components\Component.cpp" />
     <ClCompile Include="..\source\Components\ComponentMetaTypes.cpp" />
     <ClCompile Include="..\source\Components\ComponentTypes.cpp" />
     <ClCompile Include="..\source\Components\Coordinator.cpp" />
+    <ClCompile Include="..\source\Components\CoordinatorSet.cpp" />
     <ClCompile Include="..\source\Components\GameCoordinatorGenerator.cpp" />
     <ClCompile Include="..\source\Components\GameSystem.cpp" />
     <ClCompile Include="..\source\Components\LocationComponent.cpp" />
@@ -55,6 +57,7 @@
     <ClCompile Include="..\source\Debugging\DevConfiguration.cpp">
       <InlineFunctionExpansion Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Disabled</InlineFunctionExpansion>
     </ClCompile>
+    <ClCompile Include="..\source\GameSystem\AssetStorage.cpp" />
     <ClCompile Include="..\source\GameSystem\Messaging.cpp" />
     <ClCompile Include="..\source\GameSystem\tinyevents\tinyevents.cpp" />
     <ClCompile Include="..\source\IdGameCache.cpp" />
@@ -126,6 +129,7 @@
     <ClCompile Include="..\source\Script\Executant.cpp" />
     <ClCompile Include="..\source\Script\MathBinder.cpp" />
     <ClCompile Include="..\source\Script\ScriptState.cpp" />
+    <ClCompile Include="..\source\Script\ScriptStorage.cpp" />
     <ClCompile Include="..\source\sqlite\shell.c">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
@@ -140,6 +144,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\source\STLHelper.cpp" />
+    <ClCompile Include="..\source\Streams\Buffers.cpp" />
     <ClCompile Include="..\source\Streams\Guid.cpp" />
     <ClCompile Include="..\source\Streams\Populators.cpp" />
     <ClCompile Include="..\source\Streams\Watcher.cpp" />
@@ -169,6 +174,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="..\source\UI\Widgets\Layout.cpp" />
     <ClCompile Include="..\source\VTS\AssetCrcs.cpp" />
     <ClCompile Include="..\source\VTS\BlobLoader.cpp" />
     <ClCompile Include="..\source\VTS\DiagnosticVirtualTransportSystem.cpp" />
@@ -198,6 +204,7 @@
     <ClInclude Include="..\include\App\Splash.h" />
     <ClInclude Include="..\include\App\WindowApplication.h" />
     <ClInclude Include="..\include\App\WindowFrame.h" />
+    <ClInclude Include="..\include\Components\CameraComponent.h" />
     <ClInclude Include="..\include\Components\Collectors.h" />
     <ClInclude Include="..\include\Components\CollisionShape.h" />
     <ClInclude Include="..\include\Components\Component.h" />
@@ -229,6 +236,7 @@
     <ClInclude Include="..\include\Debugging\DevConfiguration.h" />
     <ClInclude Include="..\include\Debugging\DevConfigurationParsers.h" />
     <ClInclude Include="..\include\Exception\Exception.h" />
+    <ClInclude Include="..\include\GameSystem\AssetStorage.h" />
     <ClInclude Include="..\include\GameSystem\Messaging.h" />
     <ClInclude Include="..\include\GameSystem\tinyevents\tinyevents.h" />
     <ClInclude Include="..\include\HashUtilities.h" />
@@ -284,6 +292,7 @@
     <ClInclude Include="..\include\Script\luacpp.h" />
     <ClInclude Include="..\include\Script\MathBinder.h" />
     <ClInclude Include="..\include\Script\ScriptState.h" />
+    <ClInclude Include="..\include\Script\ScriptStorage.h" />
     <ClInclude Include="..\include\sqlite\AccessHelpers.h" />
     <ClInclude Include="..\include\sqlite\SQLite.h" />
     <ClInclude Include="..\include\sqlite\sqlite3.h" />
@@ -304,6 +313,7 @@
     <ClInclude Include="..\include\Time\GameClock.h" />
     <ClInclude Include="..\include\tinystr.h" />
     <ClInclude Include="..\include\tinyxml.h" />
+    <ClInclude Include="..\include\UI\Widgets\Layout.h" />
     <ClInclude Include="..\include\UnitTest\catch.hpp" />
     <ClInclude Include="..\include\UnitTest\TestReporterOutputDebug.h" />
     <ClInclude Include="..\include\VTS\AssetCrcs.h" />

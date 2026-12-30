@@ -114,11 +114,11 @@ yaget::io::Buffer yaget::image::SaveImage(const io::BufferView& pixels, const He
         }
         break;
     default:
-        YLOG_ERROR("IMG", "Unsupported image type provided for saving image data.");
+        YLOG_ERROR("IMG", std::format("Unsupported image type: '{}' provided for saving image data.", magic_enum::enum_name(imageType)).c_str());
         break;
     }
 
+    imageBuffer.Shrink();
     auto result = imageBuffer.mBuffer;
-    result.second = imageBuffer.mWriteOffset;
     return result;
 }

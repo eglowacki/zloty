@@ -95,6 +95,7 @@ namespace yaget::comp
         // current payload returned by GetPayload and ConsumePayload
         // and set by SetPayload
         std::atomic<Payload> mActivePayload;
+        std::mutex mPayloadMutex;
         
         std::mutex mDispatcherMutex;
         tinyevents::Dispatcher mDispatcher[2];
@@ -129,9 +130,12 @@ namespace yaget::comp
     template<typename... Args>
     PayloadStager<S>::Payload PayloadStager<S>::GetNextFreePayload(Args&&... args)
     {
+        std::lock_guard lock(mPayloadMutex);
+
         Storage* newPayload = Storage::Allocate(std::forward<Args>(args)...);
-        auto payload = std::shared_ptr<Storage>(newPayload, [](auto* oldObject)
+        auto payload = std::shared_ptr<Storage>(newPayload, [&payloadMutex = mPayloadMutex](auto* oldObject)
         {
+            std::lock_guard lock(payloadMutex);
             Storage::Free(oldObject);
         });
 

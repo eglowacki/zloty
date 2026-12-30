@@ -14,6 +14,7 @@
 #pragma once
 
 #include "Components/PersistentObserverComponent.h"
+#include "UI/Widgets/Layout.h"
 
 
 namespace yaget::comp
@@ -34,6 +35,8 @@ namespace yaget::comp
         MenuScreenComponent(Id_t id, const db_menu_screen::Items::Types& items = {})
             : PersistentObserverComponent(id, std::tie(items))
         {}
+
+        std::unique_ptr<ui::widgets::Container> mRootContainer;
     };
 
 } // namespace yaget::comp

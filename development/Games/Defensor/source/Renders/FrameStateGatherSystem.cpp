@@ -1,10 +1,92 @@
 ﻿#include "Renders/FrameStateGatherSystem.h"
-#include "DefensorRenderTypes.h"
 
+#include <VertexTypes.h>
+
+#include "DefensorRenderTypes.h"
+#include "Render/Pipeline/RenderGeometries.h"
+
+
+namespace
+{
+//    template <typename S>
+//    const S* GetNextState(const auto* fieldState, const uint8_t* buffer, size_t& bufferSize)
+//    {
+//        using namespace yaget;
+//
+//        if (fieldState->mFields == S::StateFields)
+//        {
+//            auto requestedState = io::cast_data_to_ptr<S>(buffer);
+//            bufferSize = sizeof(S);
+//
+//            return requestedState;
+//        }
+//        else
+//        {
+//            YAGET_ASSERT(false, "AssetType: '%s' with fields: '{%s}' not handled", conv::ToString(fieldState->mAssetType).c_str(), conv::EnumBitsToString(fieldState->mFields).c_str());
+//        }
+//
+//        return {};
+//    }
+//
+    void Copy(const defensor::render::SceneComponent* source, defensor::render::SceneComponent* target)
+    {
+        target->mRenderPassTag = source->mRenderPassTag;
+        target->mEntitiesBuffer = source->mEntitiesBuffer;
+        target->mBufferKeys = source->mBufferKeys;
+        target->mCameras = source->mCameras;
+    }
+
+
+                            //std::vector<uint32_t> indices;
+                           // std::vector<DirectX::VertexPosition> vertices;
+
+    void GenerateGeometryBuffer(const yaget::ui::widgets::Container* container, std::vector<DirectX::VertexPosition>& vertices, std::vector<uint32_t>& indices, uint32_t& baseIndexOffset)
+    {
+        math3d::Vector3 p0 = container->mBox.mMin;
+        vertices.push_back(p0);
+
+        math3d::Vector3 p1;
+        p1.x = container->mBox.mMin.x;
+        p1.y = container->mBox.mMax.y;
+        p1.z = container->mBox.mMin.z;
+        vertices.push_back(p1);
+
+        math3d::Vector3 p2;
+        p2.x = container->mBox.mMax.x;
+        p2.y = container->mBox.mMax.y;
+        p2.z = container->mBox.mMin.z;
+        vertices.push_back(p2);
+
+        math3d::Vector3 p3;
+        p3.x = container->mBox.mMax.x;
+        p3.y = container->mBox.mMin.y;
+        p3.z = container->mBox.mMin.z;
+        vertices.push_back(p3);
+
+        uint32_t i0 = 0 + baseIndexOffset;
+        uint32_t i1 = 1 + baseIndexOffset;
+        uint32_t i2 = 2 + baseIndexOffset;
+        uint32_t i3 = 0 + baseIndexOffset;
+        uint32_t i4 = 2 + baseIndexOffset;
+        uint32_t i5 = 3 + baseIndexOffset;
+        std::vector ind{ i0, i1, i2, i3, i4, i5 };
+        indices.append_range(ind);
+
+        baseIndexOffset += 6;
+
+        for (const auto& child : container->mChildren)
+        {
+            GenerateGeometryBuffer(&child, vertices, indices, baseIndexOffset);
+        }
+    }
+
+
+}
 
 //-------------------------------------------------------------------------------------------------
 defensor::render::FrameStateGatherSystem::FrameStateGatherSystem(Messaging& messaging, Application& app, RenderCoordinatorSet& coordinatorSet)
     : RenderSystemApp("FrameStateGatherSystem", messaging, app, [this](auto&&... params) { OnUpdate(params...); }, coordinatorSet, true)
+    , mLastRenderSceneComponent{ comp::GLOBAL_ID_MARKER }
 {
 }
 
@@ -18,65 +100,123 @@ void defensor::render::FrameStateGatherSystem::OnUpdate(comp::Id_t id, const tim
         if (auto payload = mMessaging.ConsumePayload())
         {
             auto& vts = mApp.VTS();
-            //auto renderPassTag = vts.GetTag(io::VirtualTransportSystem::Section("RenderPasses@GameScene"));
-            //sceneComponent->mRenderPassTag = renderPassTag;
 
-            auto entityState = io::cast_data<EntityState>(payload->mBuffer);
             for (auto i = 0; i < payload->mNumEntities; ++i)
             {
-                switch (entityState->mAssetType)
+                auto fieldState = payload->GetPtr<items::FieldsState>();
+
+                switch (fieldState->mAssetType)
                 {
-                    case EntityState::AssetType::Default:
-                        sceneComponent->mEntities.push_back(*entityState);
-                        break;
-                    case EntityState::AssetType::Text:
-                        YAGET_ASSERT(false, "Need to implement text component handling!");
-                        break;
-                    case EntityState::AssetType::RenderPass:
+                case items::AssetType::Default:
                     {
-                        Guid guid(entityState->mAssetGuid);
+                        // if (fieldState->mFields == S::StateFields)
+                        // NOTE(eg) can we verify this inside GetNextState?
+                        auto renderableState = payload->GetNextState<items::RenderableState>();
+                        sceneComponent->AddState(*renderableState);
+                        break;
+
+                    }
+                case items::AssetType::Text:
+                    {
+                        YAGET_ASSERT(false, "Need to implement text component handling!");
+
+                        auto textState = payload->GetNextState<items::TextState>();
+                        textState;
+
+                        break;
+
+                    }
+                case items::AssetType::RenderPass:
+                    {
+                        auto renderPassState = payload->GetNextState<items::RenderPassState>();
+
+                        Guid guid(renderPassState->mAssetGuid);
                         auto renderPassTag = mApp.VTS().FindTag(guid);
 
                         sceneComponent->mRenderPassTag = renderPassTag;
                         break;
+
                     }
-                    default:
+                case items::AssetType::Camera:
+                    {
+                        auto cameraState = payload->GetNextState<items::CameraState>();
+                        sceneComponent->AddCamera(*cameraState);
                         break;
+
+                    }
+                case items::AssetType::UI:
+                    {
+                        auto uiState = payload->GetNextState<items::UserDataState1024_t>();
+
+                        ui::widgets::Container container1, container2;
+                        bool isSame = container1 == container2;
+                        isSame;
+
+                        ui::widgets::Container container;
+                        io::MessagingBuffer messaging(uiState->UserData());
+                        ui::widgets::Deserialize(container, messaging);
+                        if (container != ui::widgets::Container{})
+                        {
+                            std::vector<uint32_t> indices;
+                            std::vector<DirectX::VertexPosition> vertices;
+
+                            uint32_t baseIndexOffset = 0;
+                            auto* currContainer = &container;
+
+                            GenerateGeometryBuffer(currContainer, vertices, indices, baseIndexOffset);
+                            auto vertexFormat = yaget::render::AssetCacheType::VertexPosition;
+                            auto result = yaget::render::SerializeToBuffer(vertexFormat, vertices, indices, yaget::render::geom::Header::UpdateType::CpuUpload);
+                        }
+
+                        //auto* currContainer = &container;
+
+                        //items::RenderableState entityState{ .mId = uiState->mId };
+
+                        //math3d::GetMatrixAsFloats(math3d::Matrix::Identity, entityState.Matrix());
+                        //constexpr auto guidSize = sizeof(Guid::DataBuffer);
+                        //auto assetTag = io::Tag{};
+                        //memcpy(entityState.mAssetGuid, assetTag.mGuid.bytes().data(), guidSize);
+
+                        break;
+                    }
+                default:
+                    YAGET_ASSERT(false, "Need to implement Entity handling for type: '%s'.", conv::ToString(fieldState->mAssetType).c_str());
+                    break;
                 }
-
-                entityState++;
             }
-
+                
             using RenderEntity = comp::RowPolicy<yaget::render::RenderComponent*>;
 
-            comp::ItemIds newFrameRenderIds = sceneComponent->mEntities | std::views::transform([](const auto& e)
-            {
-                return e.mId;
-            }) | std::ranges::to<std::set>();
+            comp::ItemIds newFrameRenderIds = sceneComponent->GetRenderableIds();
 
             auto& coordinator = GetCS().GetCoordinator<RenderEntity>();
             auto oldFrameRenderIds = coordinator.GetItemIds<RenderEntity>();
 
-            comp::ItemIds newIds, deletedIds;
-            std::ranges::set_difference(newFrameRenderIds, oldFrameRenderIds, std::inserter(newIds, newIds.end()));
-            std::ranges::set_difference(oldFrameRenderIds, newFrameRenderIds, std::inserter(deletedIds, deletedIds.end()));
+            auto newIds = meta::get_difference(newFrameRenderIds, oldFrameRenderIds);
+            auto deletedIds = meta::get_difference(oldFrameRenderIds, newFrameRenderIds);
 
-            auto& device = GetDevice();
-            const auto& adapter = device.GetAdapter();
-            std::ranges::for_each(newIds, [this, sceneComponent, &adapter, &vts](const auto& id)
+            std::ranges::for_each(newIds, [this, sceneComponent, &vts](const auto& id)
             {
-                auto data = sceneComponent->FindState(id);
-                Guid guid(data->mAssetGuid);
-                auto assetTag = mApp.VTS().FindTag(guid);
-                YLOG_CERROR("REND", assetTag.IsValid(), "Render Asset '%s' does not exist.", conv::ToString(guid).c_str());
+                if (auto renderableState = sceneComponent->FindState<items::RenderableState>(id))
+                {
+                    Guid guid(renderableState->mAssetGuid);
+                    auto assetTag = mApp.VTS().FindTag(guid);
+                    YLOG_CERROR("REND", assetTag.IsValid(), "Render Asset '%s' does not exist.", conv::ToString(guid).c_str());
 
-                GetCS().AddComponent<yaget::render::RenderComponent>(id, math3d::Matrix(data->mMatrix), assetTag);
+                    GetCS().AddComponent<yaget::render::RenderComponent>(id, math3d::Matrix(renderableState->mMatrix), assetTag);
+                }
             });
 
             std::ranges::for_each(deletedIds, [this](const auto& id)
             {
                 GetCS().RemoveComponent<yaget::render::RenderComponent>(id);
             });
+
+            Copy(sceneComponent, &mLastRenderSceneComponent);
+        }
+        else if (!mLastRenderSceneComponent.mBufferKeys.empty() || !mLastRenderSceneComponent.mCameras.empty())
+        {
+            Copy(&mLastRenderSceneComponent, sceneComponent);
         }
     }
 }
@@ -95,6 +235,9 @@ void defensor::render::FrameStateClearSystem::OnUpdate(comp::Id_t id, const time
 {
     if (id == comp::GLOBAL_ID_MARKER)
     {
-        sceneComponent->mEntities = {};
+        sceneComponent->mRenderPassTag = {};
+        sceneComponent->mEntitiesBuffer.Clear();
+        sceneComponent->mBufferKeys.clear();
+        sceneComponent->mCameras = {};
     }
 }

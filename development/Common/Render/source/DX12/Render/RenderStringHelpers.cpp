@@ -1,1 +1,3 @@
-//
+#include "Render/RenderStringHelpers.h"
+
+DISREGARD_LINKER_4221(COMPILER_VERIFICATION_Render_RenderStringHelpers_h)

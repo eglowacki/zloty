@@ -153,7 +153,6 @@
     <ClInclude Include="..\include\DX12\Render\Commands\RenderCommandList.h" />
     <ClInclude Include="..\include\DX12\Render\Commands\RenderCommandListStates.h" />
     <ClInclude Include="..\include\DX12\Render\Commands\RenderCommandTypes.h" />
-    <ClInclude Include="..\include\DX12\Render\Commands\RenderPasses.h" />
     <ClInclude Include="..\include\DX12\Render\Commands\RenderQueue.h" />
     <ClInclude Include="..\include\DX12\Render\Commands\RenderTarget.h" />
     <ClInclude Include="..\include\DX12\Render\Components\RenderComponent.h" />
@@ -174,10 +173,14 @@
     <ClInclude Include="..\include\DX12\Render\Platform\DeviceDebugger.h" />
     <ClInclude Include="..\include\DX12\Render\Polygons\RenderShape.h" />
     <ClInclude Include="..\include\DX12\Render\RenderCore.h" />
+    <ClInclude Include="..\include\DX12\Render\Scene\RenderFramePasses.h" />
     <ClInclude Include="..\include\DX12\Render\Scene\RenderSceneItems.h" />
+    <ClInclude Include="..\include\DX12\Render\Scene\RenderScenePass.h" />
     <ClInclude Include="..\include\DX12\Render\UI\FontRender.h" />
+    <ClInclude Include="..\include\DX12\Render\UI\GuiSystem.h" />
     <ClInclude Include="..\include\DX12\Render\Waiter.h" />
     <ClInclude Include="..\source\DX12\imgui-docking\backends\imgui_impl_dx12.h" />
+    <ClInclude Include="..\source\DX12\imgui-docking\backends\imgui_impl_null.h" />
     <ClInclude Include="..\source\DX12\imgui-docking\backends\imgui_impl_win32.h" />
     <ClInclude Include="..\source\DX12\imgui-docking\imconfig.h" />
     <ClInclude Include="..\source\DX12\imgui-docking\imgui.h" />
@@ -185,6 +188,9 @@
     <ClInclude Include="..\source\DX12\imgui-docking\imstb_rectpack.h" />
     <ClInclude Include="..\source\DX12\imgui-docking\imstb_textedit.h" />
     <ClInclude Include="..\source\DX12\imgui-docking\imstb_truetype.h" />
+    <ClInclude Include="..\source\DX12\imgui-docking\misc\cpp\imgui_stdlib.h" />
+    <ClInclude Include="..\source\DX12\imgui-docking\misc\freetype\imgui_freetype.h" />
+    <ClInclude Include="..\source\DX12\imgui-docking\misc\single_file\imgui_single_file.h" />
     <ClInclude Include="..\source\DX12\Render\EnumConversion.h" />
     <ClInclude Include="..\source\DX12\Render\Helpers\ResourceDescriptions.h" />
     <ClInclude Include="..\source\DX12\Render\Metrics\RenderMetrics.h" />
@@ -194,16 +200,30 @@
     <ClInclude Include="..\source\DX12\Render\Platform\SwapChain.h" />
     <ClInclude Include="..\source\DX12\Render\RenderStringHelpers.h" />
     <ClInclude Include="..\source\DX12\Render\Triangle\Triangle.h" />
-    <ClInclude Include="..\source\DX12\Render\UI\Layer.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\source\DX12\imgui-docking\backends\imgui_impl_dx12.cpp" />
+    <ClCompile Include="..\source\DX12\imgui-docking\backends\imgui_impl_null.cpp" />
     <ClCompile Include="..\source\DX12\imgui-docking\backends\imgui_impl_win32.cpp" />
+    <ClCompile Include="..\source\DX12\imgui-docking\examples\example_null\main.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\source\DX12\imgui-docking\examples\example_win32_directx12\main.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="..\source\DX12\imgui-docking\imgui.cpp" />
     <ClCompile Include="..\source\DX12\imgui-docking\imgui_demo.cpp" />
     <ClCompile Include="..\source\DX12\imgui-docking\imgui_draw.cpp" />
     <ClCompile Include="..\source\DX12\imgui-docking\imgui_tables.cpp" />
     <ClCompile Include="..\source\DX12\imgui-docking\imgui_widgets.cpp" />
+    <ClCompile Include="..\source\DX12\imgui-docking\misc\cpp\imgui_stdlib.cpp" />
+    <ClCompile Include="..\source\DX12\imgui-docking\misc\fonts\binary_to_compressed_c.cpp" />
+    <ClCompile Include="..\source\DX12\imgui-docking\misc\freetype\imgui_freetype.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="..\source\DX12\Render\AdapterInfo.cpp" />
     <ClCompile Include="..\source\DX12\Render\Cache\AssetCache.cpp" />
     <ClCompile Include="..\source\DX12\Render\Cache\CacheWatcher.cpp" />
@@ -211,7 +231,6 @@
     <ClCompile Include="..\source\DX12\Render\Commands\RenderCommandList.cpp" />
     <ClCompile Include="..\source\DX12\Render\Commands\RenderCommandListStates.cpp" />
     <ClCompile Include="..\source\DX12\Render\Commands\RenderCommandTypes.cpp" />
-    <ClCompile Include="..\source\DX12\Render\Commands\RenderPasses.cpp" />
     <ClCompile Include="..\source\DX12\Render\Commands\RenderQueue.cpp" />
     <ClCompile Include="..\source\DX12\Render\Commands\RenderTarget.cpp" />
     <ClCompile Include="..\source\DX12\Render\Components\RenderComponent.cpp" />
@@ -242,10 +261,12 @@
     <ClCompile Include="..\source\DX12\Render\Platform\SwapChain.cpp" />
     <ClCompile Include="..\source\DX12\Render\Polygons\RenderShape.cpp" />
     <ClCompile Include="..\source\DX12\Render\RenderStringHelpers.cpp" />
+    <ClCompile Include="..\source\DX12\Render\Scene\RenderFramePasses.cpp" />
     <ClCompile Include="..\source\DX12\Render\Scene\RenderSceneItems.cpp" />
+    <ClCompile Include="..\source\DX12\Render\Scene\RenderScenePass.cpp" />
     <ClCompile Include="..\source\DX12\Render\Triangle\Triangle.cpp" />
     <ClCompile Include="..\source\DX12\Render\UI\FontRender.cpp" />
-    <ClCompile Include="..\source\DX12\Render\UI\Layer.cpp" />
+    <ClCompile Include="..\source\DX12\Render\UI\GuiSystem.cpp" />
     <ClCompile Include="..\source\DX12\Render\Waiter.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -253,12 +274,47 @@
     <Natvis Include="..\source\DX12\Render\Platform\D3D12MemAlloc.natvis" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\source\DX12\imgui-docking\misc\debuggers\imgui.natstepfilter" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="..\..\Utility\build\YagetCore.vcxproj">
       <Project>{07303b2d-746e-4e66-9f3e-e0c5d4a31d80}</Project>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\source\DX12\imgui-docking\docs\BACKENDS.md" />
+    <None Include="..\source\DX12\imgui-docking\docs\CONTRIBUTING.md" />
+    <None Include="..\source\DX12\imgui-docking\docs\EXAMPLES.md" />
+    <None Include="..\source\DX12\imgui-docking\docs\FAQ.md" />
+    <None Include="..\source\DX12\imgui-docking\docs\FONTS.md" />
+    <None Include="..\source\DX12\imgui-docking\docs\README.md" />
+    <None Include="..\source\DX12\imgui-docking\docs\SECURITY.md" />
+    <None Include="..\source\DX12\imgui-docking\examples\example_null\build_win.bat" />
+    <None Include="..\source\DX12\imgui-docking\examples\example_null\example_null.vcxproj" />
+    <None Include="..\source\DX12\imgui-docking\examples\example_null\example_null.vcxproj.filters" />
+    <None Include="..\source\DX12\imgui-docking\examples\example_null\Makefile" />
+    <None Include="..\source\DX12\imgui-docking\examples\example_win32_directx12\build_win.bat" />
+    <None Include="..\source\DX12\imgui-docking\examples\example_win32_directx12\example_win32_directx12.vcxproj" />
+    <None Include="..\source\DX12\imgui-docking\examples\example_win32_directx12\example_win32_directx12.vcxproj.filters" />
+    <None Include="..\source\DX12\imgui-docking\examples\imgui_examples.sln" />
+    <None Include="..\source\DX12\imgui-docking\misc\debuggers\imgui.gdb" />
+    <None Include="..\source\DX12\imgui-docking\misc\debuggers\imgui.natstepfilter" />
+    <None Include="..\source\DX12\imgui-docking\misc\debuggers\imgui_lldb.py" />
+    <None Include="..\source\DX12\imgui-docking\misc\freetype\README.md" />
+    <None Include="cpp.hint" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="..\source\DX12\imgui-docking\docs\CHANGELOG.txt" />
+    <Text Include="..\source\DX12\imgui-docking\docs\TODO.txt" />
+    <Text Include="..\source\DX12\imgui-docking\examples\README.txt" />
+    <Text Include="..\source\DX12\imgui-docking\misc\cpp\README.txt" />
+    <Text Include="..\source\DX12\imgui-docking\misc\debuggers\README.txt" />
+    <Text Include="..\source\DX12\imgui-docking\misc\README.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Font Include="..\source\DX12\imgui-docking\misc\fonts\Cousine-Regular.ttf" />
+    <Font Include="..\source\DX12\imgui-docking\misc\fonts\DroidSans.ttf" />
+    <Font Include="..\source\DX12\imgui-docking\misc\fonts\Karla-Regular.ttf" />
+    <Font Include="..\source\DX12\imgui-docking\misc\fonts\ProggyClean.ttf" />
+    <Font Include="..\source\DX12\imgui-docking\misc\fonts\ProggyTiny.ttf" />
+    <Font Include="..\source\DX12\imgui-docking\misc\fonts\Roboto-Medium.ttf" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -8,6 +8,7 @@ defensor::render::DefensorSystemsCoordinator::DefensorSystemsCoordinator(Messagi
     , mApplication(static_cast<yaget::render::DesktopApplication&>(app))
 {
     script::BindMath(mScriptState, "yaget");
+    yaget::render::BindAssetCache(mScriptState, "render");
 }
 
 

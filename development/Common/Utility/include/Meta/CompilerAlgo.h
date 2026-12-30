@@ -184,11 +184,20 @@
 
     //}, parameters);
 
+    //
+    // ---->> looping and iterating over range:
+    //  for (auto&& [index, element]: std::views"::enumerate(container))
+    //  {
+    //      print("index: {}, element: {}", index, element);
+    //  }
+    //
+    //
 //
 //////////////////////////////////////////////////////////////////////
 //! \file
 #pragma once
 
+#include <algorithm>
 #include <string_view>
 #include <array>
 #include <functional>
@@ -696,6 +705,34 @@ namespace yaget::meta
     // NOTE: using ReturnType = return_type_of_t<UserFunctionWrapper>;
     template<typename Callable>
     using return_type_of_t = decltype(std::function{std::declval<Callable>()})::result_type;
+
+
+    //-------------------------------------------------------------------------------------------------
+    // Remove all values which are in set2 from set1 and return what is left.
+    template <typename T>
+    T get_difference(const T& set1, const T& set2)
+    {
+        T result{};
+        
+        std::ranges::set_difference(set1, set2, std::inserter(result, result.end()));
+        return result;
+    }
+
+    //------------------------------------------------------------------------------------------------
+    template <typename E>
+    constexpr E ored(E lhs, E rhs)
+    {
+        return static_cast<E>(static_cast<uint64_t>(lhs) | static_cast<uint64_t>(rhs));
+    }
+
+
+    //------------------------------------------------------------------------------------------------
+    template <typename E>
+    constexpr E anded(E lhs, E rhs)
+    {
+        return static_cast<E>(static_cast<uint64_t>(lhs) & static_cast<uint64_t>(rhs));
+    }
+
 
     //-------------------------------------------------------------------------------------------------
     // used to create array of visitor objects

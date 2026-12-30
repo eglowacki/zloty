@@ -26,10 +26,27 @@ namespace yaget::io
 {
     // .first - points to data
     // .second - size of data
-    using Buffer = std::pair<std::shared_ptr<uint8_t>, size_t>;
-    //struct Buffer : std::pair<std::shared_ptr<uint8_t>, size_t> {};
-    // This represents memory with size but it does not own, thus does not delete/cleanup
-    using BufferView = std::pair<uint8_t*, size_t>;
+    struct Buffer : std::pair<std::shared_ptr<uint8_t>, size_t>
+    {
+        Buffer() = default;
+        Buffer(uint8_t* data, size_t size)
+            : std::pair<std::shared_ptr<uint8_t>, size_t>(std::shared_ptr<uint8_t>(data), size)
+        {}
+    };
+    // This represents memory with size, but it does not own, thus does not delete/cleanup
+    struct BufferView : std::pair<uint8_t*, size_t>
+    {
+        BufferView() = default;
+        BufferView(uint8_t* data, int size)
+            : BufferView(data, static_cast<size_t>(size))
+        {}
+        BufferView(uint8_t* data, size_t size)
+            : std::pair<uint8_t*, size_t>(data, size)
+        {}
+        BufferView(const Buffer& buffer)
+            : std::pair<uint8_t*, size_t>(buffer.first.get(), buffer.second)
+        {}
+    };
 
 
     template <typename T>
@@ -62,7 +79,21 @@ namespace yaget::io
 
 
     template <typename T>
-    constexpr T* cast_data_to_ptr(Buffer buffer)
+    constexpr T* cast_data(uint8_t* buffer)
+    {
+        return reinterpret_cast<T*>(buffer);
+    }
+
+
+    template <typename T>
+    constexpr const T* cast_data(const uint8_t* buffer)
+    {
+        return reinterpret_cast<const T*>(buffer);
+    }
+
+
+    template <typename T>
+    constexpr T* cast_data_to_ptr(const Buffer& buffer)
     {
         return (T*)*io::cast_data<ptrdiff_t>(buffer);
     }
@@ -139,8 +170,7 @@ namespace yaget::io
     template< typename T>
     Buffer CreateBuffer(const T& dataStruct) { return CreateBuffer(reinterpret_cast<const uint8_t*>(&dataStruct), sizeof(T)); }
     inline Buffer CreateBuffer(const char* data, size_t size) { return CreateBuffer(reinterpret_cast<const uint8_t*>(data), size); }
-    inline Buffer 
-    CreateBuffer(const std::string& message)
+    inline Buffer CreateBuffer(const std::string& message)
     {
         auto buffer = CreateBuffer(reinterpret_cast<const uint8_t*>(message.c_str()), message.size());
         return buffer;
@@ -155,10 +185,18 @@ namespace yaget::io
 
 
     //! Helper to copy content from source buffer into destination buffer at a given offset
-    inline Buffer CopyBuffer(const Buffer& source, Buffer& destination, size_t offset)
+    inline void CopyBuffer(const BufferView& source, BufferView& destination, size_t offset)
     {
         YAGET_ASSERT(size_data(destination) >= size_data(source), "Destination buffer is smaller than source buffer during copy operation.");
         std::memcpy(cast_data<char>(destination) + offset, cast_data<const char>(source), size_data(source));
+    }
+
+    //! Helper to copy content from source buffer into destination buffer at a given offset
+    inline Buffer CopyBuffer(const Buffer& source, Buffer& destination, size_t offset)
+    {
+        const BufferView s = cast_to_view(source);
+        BufferView d = cast_to_view(destination);
+        CopyBuffer(s, d, offset);
         return destination;
     }
 
@@ -171,12 +209,93 @@ namespace yaget::io
         {
         }
 
+        MessagingBuffer(const BufferView& bufferView)
+            : mBuffer(CreateBuffer(cast_data<const uint8_t>(bufferView),size_data(bufferView) ))
+        {
+        }
+
+        ~MessagingBuffer();
+
 
         bool operator<(const MessagingBuffer& other) const
         {
             return size_data(mBuffer) < size_data(other.mBuffer);
-        };
+        }
 
+
+        const char* ReadText(size_t size) const
+        {
+            auto result = GetPtr<const char>();
+            mReadOffset += size;
+
+            return result;
+        }
+
+        template <typename T>
+        T* GetPtr(size_t offset)
+        {
+            uint8_t* bufferData = cast_data<uint8_t>(mBuffer);
+            bufferData += offset;
+
+            auto result = cast_data<T>(bufferData);
+            return result;
+        }
+
+        template <typename T>
+        const T* GetPtr() const
+        {
+            return GetPtr<T>(mReadOffset);
+        }
+
+        template <typename T>
+        T* GetPtr()
+        {
+            return GetPtr<T>(mReadOffset);
+        }
+
+        template <typename T>
+        const T* GetPtr(size_t offset) const
+        {
+            uint8_t* bufferData = cast_data<uint8_t>(mBuffer);
+            bufferData += offset;
+
+            auto result = cast_data<T>(bufferData);
+            return result;
+        }
+
+        template <typename T>
+        T* GetNextState()
+        {
+            auto result = GetPtr<T>(mReadOffset);
+            mReadOffset += sizeof(T);
+
+            return result;
+        }
+
+        uint8_t* GetNextState(size_t chunkSize)
+        {
+            auto result = GetPtr<uint8_t>(mReadOffset);
+            mReadOffset += chunkSize;
+
+            return result;
+        }
+
+        template <typename T>
+        const T* GetNextState() const
+        {
+            auto result = GetPtr<T>(mReadOffset);
+            mReadOffset += sizeof(T);
+
+            return result;
+        }
+
+        const uint8_t* GetNextState(size_t chunkSize) const
+        {
+            auto result = GetPtr<uint8_t>(mReadOffset);
+            mReadOffset += chunkSize;
+
+            return result;
+        }
 
         void AssureWriteSize(size_t additionalSize)
         {
@@ -214,6 +333,13 @@ namespace yaget::io
             mWriteOffset += Serialize(dataChunk, cast_to_view(mBuffer, mWriteOffset));
         }
 
+        void WriteText(const char* textSource, size_t maxTextSize)
+        {
+            [[maybe_unused]] auto result = strncpy_s(cast_data<char>(mBuffer) + mWriteOffset, maxTextSize, textSource, _TRUNCATE);
+            YLOG_CERROR("COMP", result == 0, std::format("Failed to copy text: '{}' into EntityState. Error code is: '{}'", textSource, result).c_str());
+
+            mWriteOffset += maxTextSize;
+        }
 
         // This does not shrink actual memory, but simply set the size of the buffer
         // to where the last write was
@@ -222,14 +348,15 @@ namespace yaget::io
             mBuffer.second = mWriteOffset;
         }
 
+        void Clear()
+        {
+            mNumEntities = 0;
+            mWriteOffset = 0;
+            mReadOffset = 0;
+        }
 
         static MessagingBuffer* Allocate(size_t bufferSize)
         {
-            //auto lower_it = mPayloadBufferPool.lower_bound(bufferSize);
-
-            //auto next_root = static_cast<int>(std::floor(std::sqrt(bufferSize)) + 1);
-            //next_root;
-
             auto it = std::ranges::find_if(mPayloadBufferPool, [bufferSize](const auto& buffer)
             {
                 return buffer && size_data(buffer->mBuffer) >= bufferSize;
@@ -257,8 +384,7 @@ namespace yaget::io
             if (freeSpot != mPayloadBufferPool.end())
             {
                 *freeSpot = std::unique_ptr<MessagingBuffer>(messagingBuffer);
-                freeSpot->get()->mWriteOffset = 0;
-                freeSpot->get()->mNumEntities = 0;
+                freeSpot->get()->Clear();
             }
 
             std::ranges::sort(mPayloadBufferPool, [](const auto& lhs, const auto& rhs)
@@ -270,6 +396,7 @@ namespace yaget::io
 
         Buffer mBuffer;
         size_t mWriteOffset = 0;
+        mutable size_t mReadOffset = 0;
         // Increment for every entity during frame. Allows us to allocate memory 
         // based on how many entities there were processed during frame
         size_t mNumEntities = 0;
@@ -278,7 +405,7 @@ namespace yaget::io
         using PayloadBuffer = std::unique_ptr<MessagingBuffer>;
         // we can not use size of Buffer as a key, since that could be changed by the client code at any time.
         //static std::set<PayloadBuffer> mPayloadBuffersStorage;
-        static inline std::array<PayloadBuffer, 100> mPayloadBufferPool;
+        static std::array<PayloadBuffer, 100> mPayloadBufferPool;
     };
 
     struct Tag
@@ -304,10 +431,7 @@ namespace yaget::io
             return util::ExpendEnv(mVTSName, nullptr);
         }
 
-        bool operator==(const Tag& tag) const
-        {
-            return mName == tag.mName && mGuid == tag.mGuid && mVTSName == tag.mVTSName && mSectionName == tag.mSectionName;
-        }
+        auto operator<=>(const Tag&) const = default;
 
         bool IsValid() const { return mGuid.IsValid(); }
         Tag operator()() const { return *this; }

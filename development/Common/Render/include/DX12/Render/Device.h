@@ -128,6 +128,9 @@ namespace yaget::render
         {
             FrameCommands(DeviceB& device, const time::GameClock& gameClock, metrics::Channel& channel, commands::RenderTarget* selectedRenderTarget);
             FrameCommands(DeviceB& device);
+            FrameCommands(FrameCommands&& other) noexcept;
+            FrameCommands& operator=(FrameCommands&& other) = delete;
+
             ~FrameCommands();
 
             // This returns first CommandList.
@@ -141,6 +144,7 @@ namespace yaget::render
         private:
             enum class FrameType
             {
+                NoOp,
                 Render,
                 Copy
             };

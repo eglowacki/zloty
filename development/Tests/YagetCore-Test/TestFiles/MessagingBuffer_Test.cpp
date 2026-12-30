@@ -79,6 +79,23 @@ TEST_F(MessageBuffer, WriteDataChunk_BufferOverload)
     EXPECT_TRUE(std::memcmp(cast_data<const char>(buf.mBuffer), world, len) == 0);
 }
 
+
+TEST_F(MessageBuffer, WriteDataChunk_BufferEquality)
+{
+    using namespace yaget::io;
+    
+    const char world[] = "world";
+    const size_t len = 5;
+
+    // create source buffer
+    Buffer leftBuffer = CreateBuffer(reinterpret_cast<const uint8_t*>(world), len);
+    Buffer rightBuffer = CreateBuffer(reinterpret_cast<const uint8_t*>(world), len);
+    EXPECT_EQ(leftBuffer, rightBuffer);
+    
+    Buffer wrongBuffer = CreateBuffer(reinterpret_cast<const uint8_t*>(world), 2);
+    EXPECT_NE(leftBuffer, wrongBuffer);
+}
+
 #if 0
 #include "YagetCore.h"
 #include "Streams/Buffers.h"

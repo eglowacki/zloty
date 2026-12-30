@@ -1,9 +1,7 @@
+#include "DefensorRenderTypes.h"
 #include "MainGame.h"
 #include "YagetVersion.h"
 #include "App/AppHarness.h"
-
-
-#include "VTS/DiagnosticVirtualTransportSystem.h"
 #include "LoggerCpp/OutputConsole.h"
 #include "LoggerCpp/OutputDebug.h"
 #include "LoggerCpp/OutputFile.h"
@@ -16,7 +14,6 @@ yaget::Strings yaget::ylog::GetRegisteredTags()
         #include "Logger/CoreLogTags.h"
         #include "Render/Logger/RenderLogTags.h"
         "DEF",
-        "LUA",
     };
 
     return tags;

@@ -82,6 +82,63 @@ yaget::render::AssetCache::TagToAssetCacheTypeMap yaget::render::AssetCache::mTa
 
 
 //-------------------------------------------------------------------------------------------------
+void yaget::render::BindAssetCache(sol::state& scriptState, const char* additionalNamespace)
+{
+    using namespace yaget;
+
+    auto yaget_lua_env = scriptState["yaget"].get_or_create<sol::table>();
+    if (additionalNamespace)
+    {
+        yaget_lua_env = yaget_lua_env[additionalNamespace].get_or_create<sol::table>();
+    }
+
+    yaget_lua_env.new_enum<AssetCacheType>("AssetCacheType", {
+       { "VertexPosition", AssetCacheType::VertexPosition },
+       { "VertexTexture0", AssetCacheType::VertexTexture0 },
+       { "VertexTexture1", AssetCacheType::VertexTexture1 },
+       { "VertexNormal", AssetCacheType::VertexNormal },
+       { "VertexColor", AssetCacheType::VertexColor },
+
+       { "PixelColor", AssetCacheType::PixelColor },
+       { "PixelTexture0", AssetCacheType::PixelTexture0 },
+       { "PixelTexture1", AssetCacheType::PixelTexture1 },
+
+       { "BlendModeOpaque", AssetCacheType::BlendModeOpaque },
+       { "BlendModeAlpha", AssetCacheType::BlendModeAlpha },
+       { "BlendModeAdditive", AssetCacheType::BlendModeAdditive },
+       { "BlendModeNonPremultiplied", AssetCacheType::BlendModeNonPremultiplied },
+
+       { "RasterizerStateNone", AssetCacheType::RasterizerStateNone },
+       { "RasterizerStateClockwise", AssetCacheType::RasterizerStateClockwise },
+       { "RasterizerStateCounterClockwise", AssetCacheType::RasterizerStateCounterClockwise },
+       { "RasterizerStateWireframe", AssetCacheType::RasterizerStateWireframe },
+
+       { "DepthStateNone", AssetCacheType::DepthStateNone },
+       { "DepthStateOn", AssetCacheType::DepthStateOn },
+       { "DepthStateRead", AssetCacheType::DepthStateRead },
+       { "DepthStencilStateOn", AssetCacheType::DepthStencilStateOn },
+
+       { "TopologyStatePoint", AssetCacheType::TopologyStatePoint },
+       { "TopologyStateLine", AssetCacheType::TopologyStateLine },
+       { "TopologyStateTriangle", AssetCacheType::TopologyStateTriangle },
+
+       { "NumRTVTargetsOne", AssetCacheType::NumRTVTargetsOne },
+       { "NumRTVTargetsTwo", AssetCacheType::NumRTVTargetsTwo },
+       { "NumRTVTargetsThree", AssetCacheType::NumRTVTargetsThree },
+       { "NumRTVTargetsFour", AssetCacheType::NumRTVTargetsFour },
+
+       { "RTVFormatRGBA8", AssetCacheType::RTVFormatRGBA8 },
+       { "RTVFormatRGBA16F", AssetCacheType::RTVFormatRGBA16F },
+       { "RTVFormatRGBA32F", AssetCacheType::RTVFormatRGBA32F },
+       { "DSVFormatD24S8", AssetCacheType::DSVFormatD24S8 },
+       { "DSVFormatD32F", AssetCacheType::DSVFormatD32F },
+
+       { "ShaderBuffer", AssetCacheType::ShaderBuffer }
+    });
+}
+
+
+//-------------------------------------------------------------------------------------------------
 void yaget::render::AssetCache::PopulateMappings(const Section& /*fileName*/, io::VirtualTransportSystem& /*vts*/)
 {
     //PopulateMap<TypeToSectionMap>(fileName, vts, TypeToSection);
@@ -154,7 +211,7 @@ yaget::render::AssetCache::AssetCache(io::VirtualTransportSystem& vts, Section f
 
                 mCacheIndex = LoadDataCollection<decltype(mCacheIndex)>(dataPointer, offset);
                 bool cacheValid = ValidateCacheIndex(mCacheIndex, cacheFileTimeStamp, cacheFilePath, mVTS);
-                mCacheStatus = cacheValid ? mCacheStatus : ored(mCacheStatus, CacheStatus::Holes);
+                mCacheStatus = cacheValid ? mCacheStatus : meta::ored(mCacheStatus, CacheStatus::Holes);
 
                 mCache = io::MessagingBuffer(io::size_data(cache.mBuffer) - offset);
                 mCache.mWriteOffset = io::size_data(mCache.mBuffer);
@@ -251,7 +308,7 @@ void yaget::render::AssetCache::SaveCachedAsset(const io::Tag& tag, io::Buffer b
             // mCacheIndex[tag.mGuid] = mCache.mWriteOffset, io::size_data(buffer);
             //location.mSize = io::size_data(buffer);
             io::CopyBuffer(buffer, mCache.mBuffer, location.mOffset);
-            mCacheStatus = ored(mCacheStatus, CacheStatus::Dirty);
+            mCacheStatus = meta::ored(mCacheStatus, CacheStatus::Dirty);
 
             return;
         }
@@ -261,7 +318,7 @@ void yaget::render::AssetCache::SaveCachedAsset(const io::Tag& tag, io::Buffer b
     mCacheIndex.insert({ tag.mGuid, {mCache.mWriteOffset, io::size_data(buffer)} });
     mCache.AssureWriteSize(io::size_data(buffer));
     mCache.WriteDataChunk(buffer);
-    mCacheStatus = ored(mCacheStatus, CacheStatus::Holes);
+    mCacheStatus = meta::ored(mCacheStatus, CacheStatus::Holes);
 }
 
 
@@ -269,7 +326,7 @@ void yaget::render::AssetCache::SaveCachedAsset(const io::Tag& tag, io::Buffer b
 void yaget::render::AssetCache::ClearCachedAsset(const io::Tag& tag)
 {
     mCacheIndex.erase(tag.mGuid);
-    mCacheStatus = ored(mCacheStatus, CacheStatus::Dirty);
+    mCacheStatus = meta::ored(mCacheStatus, CacheStatus::Dirty);
 }
 
 

@@ -16,16 +16,27 @@
 #pragma once
 
 #include "Component.h"
+#include "Components/PersistentObserverComponent.h"
+#include "VTS/VirtualTransportSystem.h"
 
 
 namespace yaget::comp
 {
-    class RenderPassComponent : public BaseComponent<DefaultPoolSize>
+    namespace db_render_pass
+    {
+        struct Section { using Types = io::VirtualTransportSystem::Section; };
+
+        using ValueTypes = std::tuple<Section>;
+    }
+
+    class RenderPassComponent : public db::PersistentBaseComponent<db_render_pass::ValueTypes>
     {
     public:
-        RenderPassComponent(Id_t id)
-            : BaseComponent(id)
+        RenderPassComponent(Id_t id, const db_render_pass::Section::Types& passSection)
+            : PersistentBaseComponent(id, std::tie(passSection))
         {}
+
+        io::Tag mAssetTag;
     };
 
-} // namespace yaget::comp
+}

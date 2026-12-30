@@ -49,6 +49,16 @@ namespace yaget::comp
             return mTriggeredAction.contains(actionName);
         }
 
+        const ActionInput* GetAction(const std::string& actionName) const
+        {
+            if (auto it = mTriggeredAction.find(actionName); it != mTriggeredAction.end())
+            {
+                return &it->second;
+            }
+
+            return nullptr;
+        }
+
         std::map<std::string, ActionInput> mTriggeredAction;
         //std::set<std::string> mTriggeredAction;
     };

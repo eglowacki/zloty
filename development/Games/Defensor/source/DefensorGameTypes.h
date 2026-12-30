@@ -17,6 +17,7 @@
 #pragma once
 
 #include "Components/BulletComponent.h"
+#include "Components/CameraComponent.h"
 #include "Components/ComponentTypes.h"
 #include "Components/InputComponent.h"
 #include "Components/LocationComponent.h"
@@ -35,6 +36,7 @@
 #include "Render/Components/RenderComponent.h"
 #include "Renders/SceneComponent.h"
 #include "Streams/Buffers.h"
+#include "Render/UI/GuiSystem.h"
 
 
 namespace defensor::game
@@ -60,7 +62,8 @@ namespace defensor::game
         comp::BulletComponent*,
         comp::TextComponent*,
         comp::MenuScreenComponent*,
-        comp::RenderPassComponent*
+        comp::RenderPassComponent*,
+        comp::CameraComponent*
     >;
 
     using GlobalCoordinator = comp::Coordinator<GlobalEntity>;
@@ -82,4 +85,6 @@ namespace defensor::render
     using EntityCoordinator = comp::Coordinator<Entity>;
 
     using RenderCoordinatorSet = comp::CoordinatorSet<GlobalCoordinator, EntityCoordinator>;
+
+    using GuiSystem = yaget::render::ui::GuiSystem<RenderCoordinatorSet, Messaging>;
 }
